@@ -1,18 +1,105 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Search } from 'lucide-react';
 import { Badge, Card, MockDataBanner, ProgressBar, SectionHeader, StatusBadge } from '../components/ui/Primitives';
+import { useAuth } from '../context/AuthContext';
 import { MOCK_COURSES, MOCK_LESSONS } from '../data/mockData';
+import { apiRequest } from '../lib/api';
+import type { ContentStatus } from '../types/nexus';
+
+interface ApiCourse {
+  slug: string;
+  title: string;
+  domain: string;
+  level: string;
+  estimated_hours: number;
+  summary: string;
+  module_count: number;
+  lesson_slugs: string[];
+  status: ContentStatus;
+}
+
+interface SearchHit {
+  entity_type: string;
+  entity_id: string;
+  title: string;
+  summary: string;
+  tags: string;
+}
+
+function linkForHit(hit: SearchHit): string {
+  if (hit.entity_type === 'lesson') return `/lessons/${hit.entity_id}`;
+  if (hit.entity_type === 'course') return `/courses/${hit.entity_id}`;
+  if (hit.entity_type === 'lab') return `/labs/${hit.entity_id}`;
+  if (hit.entity_type === 'ticket') return '/career';
+  if (hit.entity_type === 'question') return '/exams';
+  return '/resources';
+}
 
 export function CoursesPage() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
+  const { backendOnline } = useAuth();
   const initialQuery = searchParams.get('q') ?? '';
   const [domainFilter, setDomainFilter] = useState<string>('ALL');
   const [query, setQuery] = useState<string>(initialQuery);
+  const [apiCourses, setApiCourses] = useState<ApiCourse[] | null>(null);
+  const [searchHits, setSearchHits] = useState<SearchHit[]>([]);
+
+  useEffect(() => {
+    setQuery(searchParams.get('q') ?? '');
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!backendOnline) return;
+    let active = true;
+    apiRequest<ApiCourse[]>('/api/courses')
+      .then((data) => {
+        if (active) setApiCourses(data);
+      })
+      .catch(() => {
+        if (active) setApiCourses(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [backendOnline]);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (!backendOnline || !q) {
+      setSearchHits([]);
+      return;
+    }
+    let active = true;
+    apiRequest<{ results: SearchHit[] }>(`/api/search?q=${encodeURIComponent(q)}&limit=12`)
+      .then((data) => {
+        if (active) setSearchHits(data.results);
+      })
+      .catch(() => {
+        if (active) setSearchHits([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [backendOnline, query]);
+
+  const allCourses: ApiCourse[] =
+    apiCourses ??
+    MOCK_COURSES.map((c) => ({
+      slug: c.slug,
+      title: c.title,
+      domain: c.domain,
+      level: c.level,
+      estimated_hours: c.estimatedHours,
+      summary: c.summary,
+      module_count: c.moduleCount,
+      lesson_slugs: c.lessonSlugs,
+      status: c.status,
+    }));
 
   if (slug) {
-    const course = MOCK_COURSES.find((c) => c.slug === slug);
+    const course = allCourses.find((c) => c.slug === slug);
     if (!course) {
       return (
         <Card>
@@ -24,8 +111,6 @@ export function CoursesPage() {
       );
     }
 
-    const lessons = MOCK_LESSONS.filter((l) => course.lessonSlugs.includes(l.slug));
-
     return (
       <div>
         <Link to="/courses" className="mb-3 inline-flex items-center gap-1 text-xs text-sky-400 hover:underline">
@@ -36,23 +121,26 @@ export function CoursesPage() {
           subtitle={course.summary}
           action={<StatusBadge status={course.status} />}
         />
-        <MockDataBanner />
+        {!apiCourses && <MockDataBanner />}
         <Card>
           <h2 className="mb-3 text-base font-semibold">Lesson dalam Course Ini</h2>
           <div className="space-y-3">
-            {lessons.map((lesson) => (
-              <Link
-                key={lesson.slug}
-                to={`/lessons/${lesson.slug}`}
-                className="block rounded-lg border border-nexus-border bg-nexus-bg/70 p-4 hover:border-sky-500/60"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="font-medium text-sky-300">{lesson.title}</div>
-                  <Badge>{lesson.estimatedMinutes} menit</Badge>
-                </div>
-                <p className="mt-1 text-xs text-nexus-muted">{lesson.summary}</p>
-              </Link>
-            ))}
+            {course.lesson_slugs.map((lslug) => {
+              const meta = MOCK_LESSONS.find((l) => l.slug === lslug);
+              return (
+                <Link
+                  key={lslug}
+                  to={`/lessons/${lslug}`}
+                  className="block rounded-lg border border-nexus-border bg-nexus-bg/70 p-4 hover:border-sky-500/60"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="font-medium text-sky-300">{meta?.title ?? lslug}</div>
+                    {meta && <Badge>{meta.estimatedMinutes} menit</Badge>}
+                  </div>
+                  {meta && <p className="mt-1 text-xs text-nexus-muted">{meta.summary}</p>}
+                </Link>
+              );
+            })}
           </div>
         </Card>
       </div>
@@ -60,7 +148,7 @@ export function CoursesPage() {
   }
 
   const domains = ['ALL', 'Network Engineering', 'Linux & Infrastructure', 'Cybersecurity'];
-  const filtered = MOCK_COURSES.filter((course) => {
+  const filtered = allCourses.filter((course) => {
     const matchesDomain = domainFilter === 'ALL' || course.domain === domainFilter;
     const q = query.trim().toLowerCase();
     const matchesQuery =
@@ -72,9 +160,9 @@ export function CoursesPage() {
     <div>
       <SectionHeader
         title="Courses & Modules"
-        subtitle="Katalog materi terstruktur untuk Network Engineering, Linux & Infrastructure, serta Cybersecurity."
+        subtitle="Katalog materi terstruktur dan pencarian global SQLite FTS5."
       />
-      <MockDataBanner />
+      {!apiCourses && <MockDataBanner />}
 
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2">
@@ -93,18 +181,43 @@ export function CoursesPage() {
             </button>
           ))}
         </div>
-        <div className="w-full sm:w-64">
-          <label htmlFor="course-filter" className="sr-only">Filter course</label>
+        <div className="relative w-full sm:w-72">
+          <label htmlFor="course-filter" className="sr-only">Filter course atau cari FTS5</label>
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-nexus-muted" aria-hidden="true" />
           <input
             id="course-filter"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter judul atau topik..."
-            className="w-full rounded-lg border border-nexus-border bg-nexus-surface px-3 py-1.5 text-sm text-nexus-text placeholder:text-nexus-muted/70"
+            placeholder="Cari lesson, lab, soal (FTS5)..."
+            className="w-full rounded-lg border border-nexus-border bg-nexus-surface py-1.5 pl-8 pr-3 text-sm text-nexus-text placeholder:text-nexus-muted/70"
           />
         </div>
       </div>
+
+      {searchHits.length > 0 && (
+        <Card className="mb-6">
+          <h2 className="mb-3 text-sm font-semibold text-sky-300">
+            Hasil Pencarian Global FTS5 ({searchHits.length})
+          </h2>
+          <div className="grid gap-2.5 md:grid-cols-2">
+            {searchHits.map((hit) => (
+              <Link
+                key={`${hit.entity_type}-${hit.entity_id}`}
+                to={linkForHit(hit)}
+                className="rounded-lg border border-nexus-border bg-nexus-bg/70 p-3 hover:border-sky-500/50"
+              >
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <Badge tone="accent">{hit.entity_type}</Badge>
+                  <span className="text-[11px] text-nexus-muted">{hit.tags}</span>
+                </div>
+                <div className="text-sm font-medium text-nexus-text">{hit.title}</div>
+                <p className="mt-0.5 line-clamp-2 text-xs text-nexus-muted">{hit.summary}</p>
+              </Link>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <div className="grid gap-5 md:grid-cols-2">
         {filtered.map((course) => (
@@ -118,14 +231,17 @@ export function CoursesPage() {
               <p className="mt-1 text-sm text-nexus-muted">{course.summary}</p>
             </div>
             <div className="mt-4 space-y-3">
-              <ProgressBar value={course.progressPercent} label={`${course.moduleCount} modul • ${course.estimatedHours} jam`} />
+              <ProgressBar
+                value={apiCourses ? 0 : (MOCK_COURSES.find((c) => c.slug === course.slug)?.progressPercent ?? 0)}
+                label={`${course.module_count} modul • ${course.estimated_hours} jam`}
+              />
               <div className="flex items-center justify-between">
                 <Link to={`/courses/${course.slug}`} className="text-sm font-medium text-sky-400 hover:underline">
                   Buka course →
                 </Link>
-                {course.lessonSlugs[0] && (
+                {course.lesson_slugs[0] && (
                   <Link
-                    to={`/lessons/${course.lessonSlugs[0]}`}
+                    to={`/lessons/${course.lesson_slugs[0]}`}
                     className="text-xs text-nexus-muted hover:text-nexus-text"
                   >
                     Baca lesson

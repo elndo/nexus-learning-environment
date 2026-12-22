@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Bookmark, CheckCircle2, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Bookmark, CheckCircle2, ExternalLink, Save } from 'lucide-react';
 import { ConceptualDiagram } from '../components/diagrams/TopologySvg';
 import {
   Badge,
@@ -11,16 +11,147 @@ import {
   SectionHeader,
   StatusBadge,
 } from '../components/ui/Primitives';
+import { useAuth } from '../context/AuthContext';
 import { MOCK_LESSONS } from '../data/mockData';
+import { apiRequest } from '../lib/api';
+import type { Lesson } from '../types/nexus';
+
+interface ApiLessonResponse {
+  slug: string;
+  course_slug: string;
+  title: string;
+  summary: string;
+  domain: string;
+  level: Lesson['level'];
+  estimated_minutes: number;
+  prerequisites: string[];
+  objectives: string[];
+  sections: Lesson['sections'];
+  glossary: Lesson['glossary'];
+  real_world_context: string;
+  diagram_kind: Lesson['diagramKind'];
+  commands: Lesson['commands'];
+  expected_output: string;
+  troubleshooting: Lesson['troubleshooting'];
+  practice_prompt: string;
+  knowledge_check: Lesson['knowledgeCheck'];
+  references: Lesson['references'];
+  version: string;
+  status: Lesson['status'];
+}
 
 export function LessonReaderPage() {
   const { slug } = useParams();
-  const lesson = MOCK_LESSONS.find((l) => l.slug === slug) ?? MOCK_LESSONS[0];
+  const { user, backendOnline } = useAuth();
+  const fallback = MOCK_LESSONS.find((l) => l.slug === slug) ?? MOCK_LESSONS[0];
+  const [lesson, setLesson] = useState<Lesson>(fallback);
+  const [isLive, setIsLive] = useState(false);
 
   const [bookmarked, setBookmarked] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [note, setNote] = useState('');
+  const [noteSavedMsg, setNoteSavedMsg] = useState('');
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    setLesson(MOCK_LESSONS.find((l) => l.slug === slug) ?? MOCK_LESSONS[0]);
+    setIsLive(false);
+    if (!backendOnline || !slug) return;
+    let active = true;
+    apiRequest<ApiLessonResponse>(`/api/lessons/${encodeURIComponent(slug)}`)
+      .then((d) => {
+        if (!active) return;
+        setLesson({
+          slug: d.slug,
+          courseSlug: d.course_slug,
+          title: d.title,
+          summary: d.summary,
+          domain: d.domain,
+          level: d.level,
+          estimatedMinutes: d.estimated_minutes,
+          prerequisites: d.prerequisites,
+          objectives: d.objectives,
+          sections: d.sections,
+          glossary: d.glossary,
+          realWorldContext: d.real_world_context,
+          diagramKind: d.diagram_kind,
+          commands: d.commands,
+          expectedOutput: d.expected_output,
+          troubleshooting: d.troubleshooting,
+          practicePrompt: d.practice_prompt,
+          knowledgeCheck: d.knowledge_check,
+          references: d.references,
+          version: d.version,
+          status: d.status,
+        });
+        setIsLive(true);
+      })
+      .catch(() => {
+        if (active) setIsLive(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [backendOnline, slug]);
+
+  useEffect(() => {
+    if (!user || !backendOnline || !lesson.slug) return;
+    let active = true;
+    void apiRequest<{ content_markdown: string }>(`/api/learning/notes/lesson/${encodeURIComponent(lesson.slug)}`)
+      .then((n) => {
+        if (active) setNote(n.content_markdown);
+      })
+      .catch(() => {});
+    void apiRequest<{ target_type: string; target_id: string }[]>('/api/learning/bookmarks')
+      .then((rows) => {
+        if (active) setBookmarked(rows.some((r) => r.target_type === 'lesson' && r.target_id === lesson.slug));
+      })
+      .catch(() => {});
+    void apiRequest<{ lesson_slug: string; status: string }[]>('/api/learning/progress')
+      .then((rows) => {
+        if (active) setCompleted(rows.some((r) => r.lesson_slug === lesson.slug && r.status === 'completed'));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user, backendOnline, lesson.slug]);
+
+  async function handleToggleBookmark() {
+    if (user && backendOnline) {
+      const res = await apiRequest<{ bookmarked: boolean }>('/api/learning/bookmarks/toggle', {
+        method: 'POST',
+        body: JSON.stringify({ target_type: 'lesson', target_id: lesson.slug }),
+      });
+      setBookmarked(res.bookmarked);
+    } else {
+      setBookmarked((v) => !v);
+    }
+  }
+
+  async function handleToggleComplete() {
+    const next = !completed;
+    if (user && backendOnline) {
+      await apiRequest(`/api/learning/lessons/${encodeURIComponent(lesson.slug)}/progress`, {
+        method: 'PUT',
+        body: JSON.stringify({ status: next ? 'completed' : 'in_progress', percent_complete: next ? 100 : 50 }),
+      });
+    }
+    setCompleted(next);
+  }
+
+  async function handleSaveNote() {
+    if (user && backendOnline) {
+      await apiRequest(`/api/learning/notes/lesson/${encodeURIComponent(lesson.slug)}`, {
+        method: 'PUT',
+        body: JSON.stringify({ content_markdown: note }),
+      });
+      setNoteSavedMsg('Catatan tersimpan di database.');
+    } else {
+      setNoteSavedMsg('Login + backend aktif diperlukan untuk menyimpan permanen.');
+    }
+    window.setTimeout(() => setNoteSavedMsg(''), 2500);
+  }
 
   return (
     <div>
@@ -34,33 +165,26 @@ export function LessonReaderPage() {
         action={
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={lesson.status} />
-            <Button
-              variant={bookmarked ? 'primary' : 'secondary'}
-              onClick={() => setBookmarked((v) => !v)}
-            >
+            <Button variant={bookmarked ? 'primary' : 'secondary'} onClick={() => void handleToggleBookmark()}>
               <Bookmark className="h-4 w-4" aria-hidden="true" />
               {bookmarked ? 'Bookmarked' : 'Bookmark'}
             </Button>
-            <Button
-              variant={completed ? 'primary' : 'secondary'}
-              onClick={() => setCompleted((v) => !v)}
-            >
+            <Button variant={completed ? 'primary' : 'secondary'} onClick={() => void handleToggleComplete()}>
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              {completed ? 'Selesai (preview)' : 'Tandai Selesai'}
+              {completed ? 'Selesai' : 'Tandai Selesai'}
             </Button>
           </div>
         }
       />
 
-      <MockDataBanner note="Interaksi bookmark, catatan, dan status selesai pada Phase 1 hanya disimpan sementara di memori browser hingga API persistensi Phase 2–3 aktif." />
+      {!isLive && (
+        <MockDataBanner note="Menampilkan konten offline/preview. Jalankan backend dan login agar catatan, bookmark, dan progres tersimpan permanen di SQLite." />
+      )}
 
       <div className="grid gap-6 lg:grid-cols-4">
-        {/* Table of Contents */}
         <aside className="lg:col-span-1">
           <Card className="sticky top-20">
-            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-nexus-muted">
-              Daftar Isi
-            </h2>
+            <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-nexus-muted">Daftar Isi</h2>
             <ul className="space-y-1.5 text-sm">
               <li><a href="#objectives" className="text-nexus-muted hover:text-sky-300">Learning Objectives</a></li>
               {lesson.sections.map((sec) => (
@@ -76,7 +200,7 @@ export function LessonReaderPage() {
 
             <div className="mt-5 border-t border-nexus-border pt-4">
               <label htmlFor="lesson-note" className="mb-1.5 block text-xs font-semibold text-nexus-muted">
-                Catatan Belajar (Preview)
+                Catatan Belajar {user ? '(SQLite)' : '(Preview)'}
               </label>
               <textarea
                 id="lesson-note"
@@ -86,11 +210,14 @@ export function LessonReaderPage() {
                 placeholder="Tulis catatan pribadi untuk lesson ini..."
                 className="w-full rounded-lg border border-nexus-border bg-nexus-bg p-2 text-xs text-nexus-text placeholder:text-nexus-muted/60"
               />
+              <Button variant="secondary" className="mt-2 w-full" onClick={() => void handleSaveNote()}>
+                <Save className="h-3.5 w-3.5" aria-hidden="true" /> Simpan Catatan
+              </Button>
+              {noteSavedMsg && <p className="mt-1 text-[11px] text-emerald-300">{noteSavedMsg}</p>}
             </div>
           </Card>
         </aside>
 
-        {/* Lesson body */}
         <article className="space-y-6 lg:col-span-3">
           <Card>
             <div className="flex flex-wrap gap-2 text-xs">
@@ -102,9 +229,7 @@ export function LessonReaderPage() {
             <div id="objectives" className="mt-4">
               <h2 className="text-base font-semibold">Learning Objectives</h2>
               <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-nexus-muted">
-                {lesson.objectives.map((obj) => (
-                  <li key={obj}>{obj}</li>
-                ))}
+                {lesson.objectives.map((obj) => <li key={obj}>{obj}</li>)}
               </ul>
             </div>
           </Card>
@@ -115,9 +240,7 @@ export function LessonReaderPage() {
                 <section key={sec.id} id={sec.id}>
                   <h2 className="mb-2 text-lg font-semibold text-nexus-text">{sec.heading}</h2>
                   <div className="space-y-3 text-sm leading-relaxed text-nexus-muted">
-                    {sec.paragraphs.map((p, idx) => (
-                      <p key={idx}>{p}</p>
-                    ))}
+                    {sec.paragraphs.map((p, idx) => <p key={idx}>{p}</p>)}
                   </div>
                 </section>
               ))}
@@ -172,15 +295,9 @@ export function LessonReaderPage() {
               {lesson.troubleshooting.map((t) => (
                 <div key={t.symptom} className="rounded-lg border border-nexus-border bg-nexus-bg/70 p-3.5 text-sm">
                   <div className="font-medium text-amber-200">Gejala: {t.symptom}</div>
-                  <div className="mt-1 text-xs text-nexus-muted">
-                    <strong>Penyebab:</strong> {t.cause}
-                  </div>
-                  <div className="mt-1 text-xs text-nexus-muted">
-                    <strong>Diagnosis:</strong> {t.diagnosis}
-                  </div>
-                  <div className="mt-1 text-xs text-emerald-300">
-                    <strong>Perbaikan:</strong> {t.fix}
-                  </div>
+                  <div className="mt-1 text-xs text-nexus-muted"><strong>Penyebab:</strong> {t.cause}</div>
+                  <div className="mt-1 text-xs text-nexus-muted"><strong>Diagnosis:</strong> {t.diagnosis}</div>
+                  <div className="mt-1 text-xs text-emerald-300"><strong>Perbaikan:</strong> {t.fix}</div>
                 </div>
               ))}
             </div>

@@ -42,3 +42,11 @@ Laporan hasil pengujian aktual per fase. Hanya pengujian yang benar-benar dijala
 | Backend integration tests | `pytest -v` (di luar sandbox karena `socketpair`) | `tests/test_phase2_api.py`: 4/4 passed (`5.20s`), 1 deprecation warning (`httpx2`). | PASS |
 | Frontend checks after API wiring | `typecheck`, `lint`, `vitest`, `build` | Zero TS/lint errors, Vitest 4/4 passed, `dist/assets/index-dOvdpTYQ.js` (`279.52 kB`, gzip `83.49 kB`). | PASS |
 | Disk footprint | Python folder size check | `apps/backend/.venv: 72.4MB`, `data/: 0.66MB`. | PASS |
+
+## Phase 3 — Learning & Assessment Engine (2026-12-22)
+
+| Pemeriksaan | Perintah | Hasil Aktual | Status |
+| --- | --- | --- | --- |
+| Backend tests | `pytest -v` (di luar sandbox) | 6/6 passed (`7.10s`), termasuk uji snapshot immutability & cross-user isolation. | PASS |
+| CCNA vendor check | Web search Cisco Learning Network | Terverifikasi: v1.1 last test `2027-02-02`, v2.0 first test `2027-02-03`. | PASS |
+| Frontend checks | `typecheck`, `lint`, `vitest`, `build` | Zero TS/lint errors, Vitest 4/4 passed, `dist/assets/index-D_0JFge0.js` (`288.66 kB`, gzip `86.15 kB`). | PASS |

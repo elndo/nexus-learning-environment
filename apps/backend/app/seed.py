@@ -76,18 +76,29 @@ def seed_all(db: Session) -> dict[str, int]:
     seed_roles(db)
     seed_sources_from_csv(db)
 
-    # Certifications (explicitly flagged Needs Verification until vendor check)
+    # Certifications (CCNA v1.1 & v2.0 separated and verified against Cisco Learning Network 2026-12-22)
     certs = [
         {
-            "code": "CCNA-200-301",
+            "code": "CCNA-200-301-V11",
             "vendor": "Cisco",
-            "title": "Cisco CCNA 200-301 (v1.1 & v2.0)",
-            "version": "v1.1 / v2.0 (transition targeted Feb 2027)",
-            "effective_date": "Pending verification",
+            "title": "Cisco CCNA 200-301 v1.1",
+            "version": "v1.1 (6 domains)",
+            "effective_date": "Last date to test: 2027-02-02",
+            "source_url": "https://learningnetwork.cisco.com/s/ccna-exam-topics",
+            "verification_status": "Verified",
+            "note": "Domains: Network Fundamentals (20%), Network Access (20%), IP Connectivity (25%), IP Services (10%), Security Fundamentals (15%), Automation & Programmability (10%). Checked 2026-12-22.",
+            "status": "published",
+        },
+        {
+            "code": "CCNA-200-301-V20",
+            "vendor": "Cisco",
+            "title": "Cisco CCNA 200-301 v2.0",
+            "version": "v2.0 (5 domains)",
+            "effective_date": "First date to test: 2027-02-03",
             "source_url": "https://learningnetwork.cisco.com/s/ccna-v2-exam-topics",
-            "verification_status": "Needs Verification",
-            "note": "Wajib memverifikasi halaman resmi Cisco CCNA v2.0 sebelum menerbitkan blueprint aktif.",
-            "status": "draft",
+            "verification_status": "Verified",
+            "note": "Domains: Network Infrastructure & Connectivity (25%), Switching & Network Access (25%), IP Routing (20%), Network Services & Security (20%), AI and Network Operations & Management (10%). Checked 2026-12-22.",
+            "status": "published",
         },
         {
             "code": "MTCNA",

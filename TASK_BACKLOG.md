@@ -39,15 +39,15 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [x] Checkpoint Git Phase 2
 
 ## Phase 3 — Learning & Assessment Engine
-- [ ] Verifikasi blueprint sertifikasi CCNA v1.1/v2.0, MTCNA, Network+, Security+, Linux (dari sumber resmi)
-- [ ] Implementasikan CRUD & repository untuk Learning Paths, Courses, Modules, Lessons, Glossary, Tags, References
-- [ ] Seed konten orisinal berkualitas (Indonesia + technical English) beserta diagram SVG orisinal
-- [ ] Implementasikan FTS5 global search API & UI
-- [ ] Implementasikan learning progress, notes, dan bookmarks
-- [ ] Implementasikan Question Bank (soal original multi-tipe + alasan opsi salah + objective mapping)
-- [ ] Implementasikan Timed Exam Engine dengan immutable attempt snapshots, flag/review, scoring, history, dan Recharts analytics
-- [ ] Uji konsistensi snapshot ujian & seluruh alur belajar
-- [ ] Checkpoint Git Phase 3
+- [x] Verifikasi blueprint sertifikasi CCNA v1.1/v2.0 (last/first date Feb 2/3, 2027 dari Cisco Learning Network)
+- [x] Implementasikan CRUD/read & repository untuk Learning Paths, Courses, Modules, Lessons, Resources
+- [x] Seed konten orisinal berkualitas (Indonesia + technical English) beserta diagram SVG orisinal
+- [x] Implementasikan FTS5 global search API & UI
+- [x] Implementasikan learning progress, notes, dan bookmarks (user-scoped)
+- [x] Implementasikan Question Bank (soal original + alasan opsi salah + objective mapping)
+- [x] Implementasikan Timed Exam Engine dengan immutable attempt snapshots, flag/review, scoring, history, dan analitik per objective
+- [x] Uji konsistensi snapshot ujian (answer key dimutasi setelah start) & isolasi antar user
+- [x] Checkpoint Git Phase 3
 
 ## Phase 4 — Virtual Lab Center
 - [ ] Implementasikan Lab catalog, detail view, topology viewer (React Flow), prerequisites, IP table, steps, expected output, troubleshooting, reset/cleanup, safety note

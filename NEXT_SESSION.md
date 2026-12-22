@@ -1,17 +1,16 @@
 # NEXT SESSION — NEXUS
 
-**Checkpoint terakhir:** Phase 2 — Backend & Database selesai (2026-12-22).
+**Checkpoint terakhir:** Phase 3 — Learning & Assessment Engine selesai (2026-12-22).
 
 ## Cara Melanjutkan Tanpa Mengulang Analisis
 
-1. Baca ringkasan status di [PROJECT_STATUS.md](file:///c:/Users/nando/NEXUS/PROJECT_STATUS.md) dan daftar tugas di [TASK_BACKLOG.md](file:///c:/Users/nando/NEXUS/TASK_BACKLOG.md).
-2. Backend (`apps/backend/.venv`, Alembic `b0b908598ce7`, seed idempoten, Pytest 4/4) dan Frontend (`apps/frontend`, Vitest 4/4, Vite build) sudah lulus.
-3. **Catatan penting Windows Sandbox:** `pytest` dengan FastAPI `TestClient` memanggil `socket.socketpair()` yang menggantung di sandbox; jalankan `pytest` di luar sandbox.
-4. **Langkah berikutnya (Phase 3 — Learning & Assessment Engine):**
-   - Tambahkan API learning progress, notes, bookmarks (`app/api/routes/learning.py`).
-   - Tambahkan API Question Bank, Timed Exam start (immutable snapshot JSON), save answer/flag, submit/score, history & analytics (`app/api/routes/assessment.py`).
-   - Hubungkan `CoursesPage`, `LessonReaderPage`, `PathsPage`, `CertificationsPage`, `ResourcesPage`, dan `ExamsPage` ke backend API nyata + halaman Global Search FTS5.
-   - Uji snapshot immutability (edit soal setelah ujian dimulai tidak mengubah hasil/isi attempt historis).
+1. Baca [PROJECT_STATUS.md](file:///c:/Users/nando/NEXUS/PROJECT_STATUS.md) dan [TASK_BACKLOG.md](file:///c:/Users/nando/NEXUS/TASK_BACKLOG.md).
+2. Pytest `6/6` (run di luar sandbox) dan Frontend `typecheck`/`lint`/`vitest` (4/4)/`build` lulus.
+3. **Langkah berikutnya (Phase 4 — Virtual Lab Center):**
+   - Tambahkan template file konfigurasi di `assets/lab-files/`.
+   - Tambahkan API `app/api/routes/labs.py`: catalog, detail, checklist/rubric state, safety acknowledgement gate, **secure evidence upload** (allowlist extension + magic bytes, max size, UUID filename, canonical path boundary, download `attachment` + `X-Content-Type-Options: nosniff`, CSRF).
+   - Integrasikan `LabsPage.tsx` dengan backend + tambahkan **IPv4 Subnetting / VLSM Calculator** interaktif!
+   - Uji keamanan upload & path traversal di `tests/test_phase4_labs.py`.
 
 ## Batasan yang Harus Tetap Dipatuhi
 - Eksekusi sekuensial (1 build/test per waktu; RAM baseline 8 GB).
