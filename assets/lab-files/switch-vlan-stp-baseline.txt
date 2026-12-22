@@ -1,0 +1,21 @@
+NEXUS LAB-NET-003 — Packet Tracer switch baseline
+Scope: Packet Tracer project only; do not paste into production devices.
+
+vlan 10
+ name USERS
+vlan 20
+ name SERVERS
+vlan 99
+ name MANAGEMENT
+!
+interface GigabitEthernet0/1
+ description NEXUS-LAB-TRUNK
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20,99
+!
+Verification (Packet Tracer / Cisco IOS):
+show vlan brief
+show interfaces trunk
+show spanning-tree vlan 10
+
+Reset: remove the lab project or revert the saved simulator copy.

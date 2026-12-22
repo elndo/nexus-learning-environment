@@ -62,6 +62,26 @@ def create_app() -> FastAPI:
             response.headers["Cache-Control"] = "no-store"
         return response
 
+    @app.middleware("http")
+    async def evidence_request_size_middleware(request: Request, call_next):
+        if request.method == "POST" and request.url.path.startswith("/api/labs/") and request.url.path.endswith("/evidence"):
+            raw_length = request.headers.get("content-length")
+            if raw_length and raw_length.isdigit():
+                # Allow room for multipart boundaries and the short caption field.
+                max_request_bytes = settings.max_upload_bytes + 64 * 1024
+                if int(raw_length) > max_request_bytes:
+                    return JSONResponse(
+                        status_code=413,
+                        content={"detail": f"Ukuran request evidence melebihi batas maksimum {settings.max_upload_bytes // (1024 * 1024)} MB."},
+                        headers={
+                            "Cache-Control": "no-store",
+                            "X-Content-Type-Options": "nosniff",
+                            "X-Frame-Options": "DENY",
+                            "Referrer-Policy": "strict-origin-when-cross-origin",
+                        },
+                    )
+        return await call_next(request)
+
     @app.exception_handler(Exception)
     async def generic_exception_handler(_request: Request, exc: Exception):
         logger.exception("Unhandled server error: %s", type(exc).__name__)

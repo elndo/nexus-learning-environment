@@ -1,0 +1,19 @@
+NEXUS LAB-NET-004 — Two-router simulator baseline
+Scope: Cisco Packet Tracer project only. Example interface addressing:
+R1 G0/0: 10.10.40.1/24, R1 G0/1: 192.0.2.1/30
+R2 G0/1: 192.0.2.2/30, R2 G0/0: 10.10.41.1/24
+
+Static route example on R1:
+ip route 10.10.41.0 255.255.255.0 192.0.2.2
+
+OSPF alternative (remove the static route before comparing):
+router ospf 10
+ network 10.10.40.0 0.0.0.255 area 0
+ network 192.0.2.0 0.0.0.3 area 0
+
+Verification:
+show ip route
+show ip ospf neighbor
+ping 10.10.41.10
+
+Do not paste into production devices. Reset the simulator project after the exercise.

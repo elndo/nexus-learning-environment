@@ -50,3 +50,22 @@ Laporan hasil pengujian aktual per fase. Hanya pengujian yang benar-benar dijala
 | Backend tests | `pytest -v` (di luar sandbox) | 6/6 passed (`7.10s`), termasuk uji snapshot immutability & cross-user isolation. | PASS |
 | CCNA vendor check | Web search Cisco Learning Network | Terverifikasi: v1.1 last test `2027-02-02`, v2.0 first test `2027-02-03`. | PASS |
 | Frontend checks | `typecheck`, `lint`, `vitest`, `build` | Zero TS/lint errors, Vitest 4/4 passed, `dist/assets/index-D_0JFge0.js` (`288.66 kB`, gzip `86.15 kB`). | PASS |
+
+## Phase 4 — Virtual Lab Center (2026-12-22)
+
+| Pemeriksaan | Perintah / Metode | Hasil Aktual | Status |
+| --- | --- | --- | --- |
+| Backend integration + security tests | `apps/backend/.venv/Scripts/python.exe -m pytest -v -p no:cacheprovider --basetemp=.pytest-tmp` | 11/11 passed: Phase 2 API, Phase 3 learning/exam, Phase 4 catalog, upload gate, allowlist/magic bytes, file-size limits, user ownership, download headers, traversal, CIDR/VLSM allocation. | PASS |
+| Empty database migration | `NEXUS_DB_PATH=.pytest-tmp/migration-verify.db python -m alembic upgrade head` | Initial migration `b0b908598ce7` applied successfully to throwaway SQLite DB. | PASS |
+| Backend syntax | `python -m compileall -q app` | No Python syntax errors. No backend lint/typecheck command is configured in the repository. | PASS |
+| Frontend typecheck | `scripts/npm-nexus.cmd run typecheck` | `tsc --noEmit` completed with zero errors. | PASS |
+| Frontend lint | `scripts/npm-nexus.cmd run lint` | ESLint completed without errors. | PASS |
+| Frontend tests | `scripts/npm-nexus.cmd test` | Vitest: `src/App.test.tsx`, 4/4 passed, including lazy-loaded lab detail and safety boundary. | PASS |
+| Production build | `scripts/npm-nexus.cmd run build` | Vite build passed; app JS 283.15 kB, lazy Labs JS 276.62 kB (94.20 kB gzip), no chunk-size warning. | PASS |
+
+### Phase 4 limitations
+
+- React Flow diagrams are conceptual schematics generated from lab IP tables; they do not claim to represent a tested Packet Tracer/VMware project.
+- No Playwright/manual desktop-mobile browser review ran in this phase.
+- `TestClient` emits one Starlette deprecation warning about the current `httpx` integration; it does not fail tests.
+- npm reported 10 vulnerabilities during the React Flow install (4 moderate, 3 high, 3 critical). Dependency review is still open for Phase 7.

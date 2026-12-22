@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Calculator, Download, ImageOff, Save, ShieldAlert, Upload } from 'lucide-react';
 import { ConceptualDiagram } from '../components/diagrams/TopologySvg';
+import { LabTopology } from '../components/diagrams/LabTopology';
 import {
   Badge,
   Button,
@@ -67,6 +68,20 @@ interface SubnetResult {
   usable_hosts: number;
 }
 
+interface VlsmResult {
+  parent_network: string;
+  allocations: {
+    name: string;
+    required_hosts: number;
+    network: string;
+    netmask: string;
+    first_usable: string;
+    last_usable: string;
+    broadcast: string;
+    usable_hosts: number;
+  }[];
+}
+
 export function LabsPage() {
   const { slug } = useParams();
   const { user, backendOnline } = useAuth();
@@ -89,6 +104,10 @@ export function LabsPage() {
   const [cidrInput, setCidrInput] = useState('10.10.20.0/26');
   const [subnetRes, setSubnetRes] = useState<SubnetResult | null>(null);
   const [subnetErr, setSubnetErr] = useState('');
+  const [vlsmBase, setVlsmBase] = useState('10.10.20.0/24');
+  const [vlsmRows, setVlsmRows] = useState([{ name: 'Users', required_hosts: '50' }, { name: 'Servers', required_hosts: '20' }, { name: 'Transit', required_hosts: '2' }]);
+  const [vlsmResult, setVlsmResult] = useState<VlsmResult | null>(null);
+  const [vlsmError, setVlsmError] = useState('');
 
   useEffect(() => {
     if (!backendOnline) return;
@@ -140,7 +159,7 @@ export function LabsPage() {
       rubric: l.rubric,
       screenshot_status: l.screenshotStatus,
       status: l.status,
-      template_files: ['mikrotik-chr-lab-baseline.rsc', 'ubuntu-netplan-lab.yaml', 'sample-auth.log'],
+      template_files: ['mikrotik-chr-lab-baseline.rsc', 'ubuntu-netplan-lab.yaml', 'sample-auth.log', 'switch-vlan-stp-baseline.txt', 'routing-static-ospf-baseline.txt'],
     }));
 
   async function saveAttempt(markCompleted = false) {
@@ -225,6 +244,24 @@ export function LabsPage() {
     }
   }
 
+  async function handleCalcVlsm(e: React.FormEvent) {
+    e.preventDefault();
+    setVlsmError('');
+    setVlsmResult(null);
+    try {
+      const result = await apiRequest<VlsmResult>('/api/subnet/vlsm', {
+        method: 'POST',
+        body: JSON.stringify({
+          network_cidr: vlsmBase,
+          subnets: vlsmRows.map((row) => ({ name: row.name, required_hosts: Number(row.required_hosts) })),
+        }),
+      });
+      setVlsmResult(result);
+    } catch (err) {
+      setVlsmError(err instanceof ApiError ? err.message : 'Kalkulasi VLSM memerlukan backend aktif.');
+    }
+  }
+
   if (slug) {
     const lab = list.find((l) => l.slug === slug) ?? list[0];
 
@@ -262,7 +299,14 @@ export function LabsPage() {
         </div>
 
         <div className="space-y-6">
-          <ConceptualDiagram kind="isolated-lab" />
+          <div className="space-y-3">
+            <ConceptualDiagram kind="isolated-lab" />
+            <div>
+              <h2 className="mb-2 text-sm font-semibold">Topologi Interaktif</h2>
+              <LabTopology devices={lab.ip_table} />
+              <p className="mt-1 text-[11px] text-nexus-muted">Diagram konseptual dari tabel IP lab; geser node untuk mengeksplorasi. Hubungan node ditampilkan sebagai keterhubungan ke segmen lab.</p>
+            </div>
+          </div>
 
           <div className="grid gap-5 lg:grid-cols-2">
             <Card>
@@ -502,6 +546,40 @@ export function LabsPage() {
               <div className="text-nexus-muted">Usable Hosts</div>
               <div className="font-mono text-emerald-300">{subnetRes.usable_hosts}</div>
             </div>
+          </div>
+        )}
+      </Card>
+
+      <Card className="mb-6">
+        <h2 className="mb-3 text-base font-semibold">Alokasi VLSM</h2>
+        <form onSubmit={(e) => void handleCalcVlsm(e)} className="space-y-3">
+          <label className="block text-xs text-nexus-muted">
+            Network induk CIDR
+            <input value={vlsmBase} onChange={(e) => setVlsmBase(e.target.value)} className="mt-1 block w-full max-w-xs rounded-lg border border-nexus-border bg-nexus-bg px-3 py-2 font-mono text-sm text-nexus-text" />
+          </label>
+          <div className="space-y-2">
+            {vlsmRows.map((row, index) => (
+              <div key={index} className="flex flex-wrap gap-2">
+                <label className="sr-only" htmlFor={`vlsm-name-${index}`}>Nama subnet {index + 1}</label>
+                <input id={`vlsm-name-${index}`} value={row.name} onChange={(e) => setVlsmRows((old) => old.map((item, i) => i === index ? { ...item, name: e.target.value } : item))} className="min-w-40 rounded-lg border border-nexus-border bg-nexus-bg px-3 py-1.5 text-sm text-nexus-text" placeholder="Nama subnet" />
+                <label className="sr-only" htmlFor={`vlsm-hosts-${index}`}>Jumlah host subnet {index + 1}</label>
+                <input id={`vlsm-hosts-${index}`} type="number" min="1" max="65534" value={row.required_hosts} onChange={(e) => setVlsmRows((old) => old.map((item, i) => i === index ? { ...item, required_hosts: e.target.value } : item))} className="w-32 rounded-lg border border-nexus-border bg-nexus-bg px-3 py-1.5 font-mono text-sm text-nexus-text" />
+                <Button type="button" variant="secondary" disabled={vlsmRows.length <= 1} onClick={() => setVlsmRows((old) => old.filter((_, i) => i !== index))}>Hapus</Button>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="secondary" disabled={vlsmRows.length >= 32} onClick={() => setVlsmRows((old) => [...old, { name: `Subnet ${old.length + 1}`, required_hosts: '10' }])}>Tambah subnet</Button>
+            <Button type="submit">Hitung VLSM</Button>
+          </div>
+        </form>
+        {vlsmError && <p className="mt-3 text-xs text-rose-300">{vlsmError}</p>}
+        {vlsmResult && (
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full min-w-[620px] text-left text-xs">
+              <thead className="border-b border-nexus-border text-nexus-muted"><tr><th className="py-2">Subnet</th><th>Hosts</th><th>Network</th><th>Usable range</th><th>Broadcast</th></tr></thead>
+              <tbody className="divide-y divide-nexus-border/60">{vlsmResult.allocations.map((row) => <tr key={row.name}><td className="py-2 text-nexus-text">{row.name}</td><td>{row.required_hosts} / {row.usable_hosts}</td><td className="font-mono text-sky-300">{row.network}</td><td className="font-mono">{row.first_usable} – {row.last_usable}</td><td className="font-mono">{row.broadcast}</td></tr>)}</tbody>
+            </table>
           </div>
         )}
       </Card>

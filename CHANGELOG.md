@@ -2,6 +2,18 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.4.0] - 2026-12-22 (Phase 4 — Virtual Lab Center)
+### Added
+- Lab catalog/detail Phase 4 dengan 10 seeded labs, device/IP tables, prerequisites, steps, expected states, troubleshooting, reset guidance, safety boundaries, checklist, dan rubric.
+- React Flow conceptual topology schematic berbasis IP table per lab; halaman Labs dimuat secara lazy untuk membatasi ukuran initial bundle.
+- IPv4 CIDR calculator dan VLSM largest-first allocation dengan validasi kapasitas.
+- Download template/dataset allowlist dan evidence API dengan CSRF, safety gate, extension/magic-byte validation, bounded file/request size, UUID storage names, canonical-path validation, owner/admin access, attachment disposition, dan `nosniff`.
+- Backend tests untuk Phase 4 API/security dan frontend test support untuk `ResizeObserver`/lazy route.
+
+### Verified
+- Backend Pytest 11/11; frontend typecheck/lint; Vitest 4/4; production build; Alembic upgrade dari DB kosong.
+- Detail pengujian dan batasan dicatat di `TEST_REPORT.md`.
+
 ## [0.3.0] - 2026-12-22 (Phase 3 — Learning & Assessment Engine)
 ### Added
 - API personal learning (`learning.py`) untuk progress, catatan, dan bookmark per pengguna.

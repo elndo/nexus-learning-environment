@@ -50,15 +50,16 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [x] Checkpoint Git Phase 3
 
 ## Phase 4 — Virtual Lab Center
-- [~] Implementasikan Lab catalog, detail view, topology viewer (React Flow), prerequisites, IP table, steps, expected output, troubleshooting, reset/cleanup, safety note — API catalog/detail dan UI detail sudah ada; topology viewer React Flow belum.
-- [ ] Seed lab awal (Subnetting/VLSM, VLAN/STP, Static/OSPF, DHCP/DNS/NAT MikroTik & Ubuntu, Linux SSH/firewall, Wireshark capture guide, Nmap authorized subnet guide) — seed saat ini belum mencakup seluruh daftar.
-- [~] Buat lab config templates & interactive IPv4/VLSM calculator — tiga template konfigurasi dan kalkulator CIDR tersedia; alokasi VLSM belum.
-- [~] Implementasikan evidence upload aman (allowlist, magic bytes, size limit, UUID filename, canonical path boundary, download `attachment` + `nosniff`, CSRF) — implementasi sudah ditambahkan, tetapi pengujian belum jalan.
-- [~] Implementasikan lab completion checklist & assessment rubric — API dan UI sudah ditambahkan, belum terverifikasi oleh backend tests.
-- [ ] Uji keamanan upload & path traversal (terblokir: Python 3.12 target `.venv` tidak tersedia; `py -0p` tidak menemukan interpreter).
-- [ ] Checkpoint Git Phase 4
+- [x] Implementasikan Lab catalog, detail view, topology viewer React Flow (schematic konseptual), prerequisites, IP table, steps, expected output, troubleshooting, reset/cleanup, safety note.
+- [x] Seed lab awal: subnetting/VLSM, VLAN/STP, static/OSPF, DHCP/DNS/NAT, Linux SSH/firewall, Wireshark, Nmap authorized subnet; ditambah SOC dan web security seed awal.
+- [x] Buat lab config/dataset templates terpilih dan interactive IPv4/CIDR + VLSM calculator.
+- [x] Implementasikan evidence upload aman (allowlist, magic bytes, ukuran request dan file, UUID filename, canonical path boundary, download `attachment` + `nosniff`, CSRF, user ownership).
+- [x] Implementasikan lab completion checklist dan assessment rubric.
+- [x] Uji security upload, size limit, cross-user download isolation, template allowlist/path traversal, subnet/VLSM API.
+- [x] Checkpoint Git Phase 4 (commit dibuat setelah dokumentasi akhir diperbarui).
 
 ## Phase 5 — Cybersecurity Center
+- [ ] Berikutnya: audit UI/seed Cybersecurity yang sudah ada lalu buat Blue Team auth-log triage workspace untuk dataset sintetis lokal, dengan scope attestation.
 - [ ] Implementasikan kurikulum Cybersecurity: fundamentals, network security, Blue Team/SOC, SIEM, IR (NIST SP 800-61r3), MITRE ATT&CK mapping, vuln mgmt, OWASP Top 10 / WSTG, controlled Red Team exercises
 - [ ] Implementasikan log analysis workspace & auth log triage dataset lokal
 - [ ] Pastikan setiap lab keamanan memiliki scope boundary & safety attestation eksplisit

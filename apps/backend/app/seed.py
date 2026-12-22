@@ -763,6 +763,79 @@ def seed_all(db: Session) -> dict[str, int]:
             "is_isolated_security_lab": True,
         },
     ]
+    phase4_network_labs = [
+        ("LAB-NET-002", "ipv4-subnetting-vlsm", "IPv4 Subnetting dan Perencanaan VLSM", "Hitung subnet IPv4, alokasikan kebutuhan host terbesar lebih dulu, lalu verifikasi network, range, dan broadcast.", "RFC 1918 lab network", "10.10.30.0/24", "Hitung kebutuhan tiap segmen dengan kalkulator; bandingkan hasil CIDR dan VLSM.", "Setiap subnet tidak overlap dan seluruh kebutuhan host muat di blok induk."),
+        ("LAB-NET-003", "vlan-trunk-stp-basics", "VLAN, 802.1Q Trunk, dan STP", "Bangun VLAN endpoint dan trunk antarswitch pada Packet Tracer, lalu amati peran STP tanpa membuat loop fisik.", "Cisco Packet Tracer 8.2.2", "VLAN 10,20,99 (simulasi)", "Buat VLAN, set access/trunk, lalu verifikasi show vlan brief dan show interfaces trunk.", "VLAN yang dibutuhkan terdaftar dan trunk membawa VLAN yang diizinkan."),
+        ("LAB-NET-004", "static-routing-ospf-single-area", "Static Route dan OSPF Single Area", "Latih routing dua router memakai simulator lokal; validasi route dan reachability hanya antar prefix lab.", "Cisco Packet Tracer 8.2.2", "10.10.40.0/24 + 10.10.41.0/24", "Konfigurasikan static route lalu bandingkan dengan OSPF area 0.", "Route remote muncul dan ping antar endpoint lab berhasil."),
+        ("LAB-NET-005", "dhcp-dns-nat-services", "DHCP, DNS, dan NAT pada Lab Privat", "Konfigurasikan layanan DHCP/DNS dan NAT dasar pada CHR/Ubuntu di segmen host-only.", "MikroTik CHR RouterOS v7 + Ubuntu Server LTS", "10.10.50.0/24", "Periksa lease DHCP, resolusi nama lokal, dan aturan NAT pada lab privat.", "Client menerima lease, record lokal ter-resolve, dan kebijakan NAT sesuai scope."),
+        ("LAB-NET-006", "linux-ssh-firewall-logs", "Linux SSH, Firewall, dan Log", "Hardening akses SSH dan validasi firewall pada Ubuntu VM yang hanya terhubung ke host-only network.", "Ubuntu Server LTS", "10.10.60.0/24", "Validasi sshd dengan sshd -t, batasi akses lab, dan baca journalctl.", "Konfigurasi valid, layanan tetap dapat diakses dari host lab yang diizinkan."),
+        ("LAB-NET-007", "wireshark-dns-tcp-dhcp", "Wireshark: DNS, TCP, DHCP, dan ICMP", "Capture trafik belajar sintetis/lokal dan identifikasi urutan protokol serta field penting.", "Wireshark", "Capture hanya pada adapter VM host-only", "Mulai capture sebelum query DNS/ping antar VM; gunakan display filter dns, tcp, dhcp, icmp.", "Evidence menjelaskan protokol, arah paket, dan field yang diamati."),
+        ("LAB-NET-008", "nmap-authorized-lab-subnet", "Nmap pada Subnet Lab yang Diotorisasi", "Pelajari host discovery dan service inventory hanya pada host milik sendiri di subnet host-only.", "Nmap (opsional) + dua VM milik learner", "Target tetap di 10.10.80.0/24 host-only", "Pastikan scope ditulis dan alamat target merupakan VM sendiri sebelum menjalankan discovery terbatas.", "Daftar host/layanan cocok dengan lab; tidak ada target publik atau pihak ketiga."),
+    ]
+    phase4_ip_tables = {
+        "LAB-NET-002": [
+            {"device": "Router lab", "role": "Parent network", "iface": "LAN", "ip": "10.10.30.1/24", "notes": "Blok induk privat"},
+            {"device": "Users segment", "role": "50-host subnet", "iface": "VLAN 10", "ip": "10.10.30.0/26", "notes": "Dihitung dengan VLSM"},
+            {"device": "Server segment", "role": "20-host subnet", "iface": "VLAN 20", "ip": "10.10.30.64/27", "notes": "Dihitung dengan VLSM"},
+        ],
+        "LAB-NET-003": [
+            {"device": "Switch 1", "role": "Access + root candidate", "iface": "Gi0/1 trunk", "ip": "10.10.31.2/24", "notes": "VLAN 10,20,99"},
+            {"device": "Switch 2", "role": "Access switch", "iface": "Gi0/1 trunk", "ip": "10.10.31.3/24", "notes": "VLAN 10,20,99"},
+            {"device": "Client PCs", "role": "VLAN endpoints", "iface": "Access ports", "ip": "VLAN 10 / VLAN 20", "notes": "Packet Tracer only"},
+        ],
+        "LAB-NET-004": [
+            {"device": "Router 1", "role": "LAN A gateway", "iface": "G0/0 + G0/1", "ip": "10.10.40.1/24, 192.0.2.1/30", "notes": "Static then OSPF"},
+            {"device": "Router 2", "role": "LAN B gateway", "iface": "G0/0 + G0/1", "ip": "192.0.2.2/30, 10.10.41.1/24", "notes": "Area 0"},
+            {"device": "LAN endpoints", "role": "Reachability checks", "iface": "Access", "ip": "10.10.40.10 / 10.10.41.10", "notes": "Private simulator"},
+        ],
+        "LAB-NET-005": [
+            {"device": "MikroTik CHR", "role": "Gateway / DHCP / NAT", "iface": "ether2", "ip": "10.10.50.1/24", "notes": "VMnet host-only"},
+            {"device": "Ubuntu Server", "role": "DNS service", "iface": "ens33", "ip": "10.10.50.10/24", "notes": "Local records only"},
+            {"device": "Test client", "role": "DHCP client", "iface": "ens33", "ip": "DHCP 10.10.50.100-150", "notes": "Owned VM"},
+        ],
+        "LAB-NET-006": [
+            {"device": "Ubuntu Server", "role": "SSH / firewall target", "iface": "ens33", "ip": "10.10.60.10/24", "notes": "Host-only VM"},
+            {"device": "Admin VM", "role": "Authorized SSH client", "iface": "ens33", "ip": "10.10.60.20/24", "notes": "Learner-owned VM"},
+        ],
+        "LAB-NET-007": [
+            {"device": "Ubuntu Server", "role": "DNS/DHCP traffic source", "iface": "ens33", "ip": "10.10.70.10/24", "notes": "Host-only VM"},
+            {"device": "Capture host", "role": "Wireshark observer", "iface": "VMnet host-only", "ip": "10.10.70.100/24", "notes": "Capture lab traffic only"},
+        ],
+        "LAB-NET-008": [
+            {"device": "Scanner VM", "role": "Authorized source", "iface": "ens33", "ip": "10.10.80.10/24", "notes": "Learner-owned"},
+            {"device": "Target VM", "role": "Authorized test target", "iface": "ens33", "ip": "10.10.80.20/24", "notes": "Learner-owned host-only"},
+        ],
+    }
+    for code, slug, title, summary, software, subnet, first_detail, expected in phase4_network_labs:
+        lab_defs.append({
+            "lab_code": code,
+            "slug": slug,
+            "title": title,
+            "domain": "Network Engineering" if code != "LAB-NET-006" else "Linux & Infrastructure",
+            "level": "Beginner" if code in {"LAB-NET-002", "LAB-NET-003", "LAB-NET-006", "LAB-NET-007"} else "Intermediate",
+            "estimated_minutes": 35,
+            "summary": summary,
+            "prerequisites": ["Dasar IPv4, subnetting, dan penggunaan simulator/VM lokal"],
+            "software_requirements": [software],
+            "diagram_kind": "isolated-lab",
+            "ip_table": phase4_ip_tables[code],
+            "trust_boundary": f"Cakupan terbatas pada {subnet}; jangan menghubungkan target pihak ketiga atau jaringan publik.",
+            "safety_note": "Gunakan simulator atau perangkat milik sendiri. Untuk capture/pemindaian, pilih adapter host-only dan target yang tercantum pada lab.",
+            "steps": [
+                {"title": "Tetapkan scope dan baseline", "detail": f"Catat perangkat, versi software, dan batas jaringan: {subnet}.", "command": "", "expected": "Semua target tercatat dan berada dalam scope privat."},
+                {"title": "Kerjakan dan verifikasi", "detail": first_detail, "command": "", "expected": expected},
+            ],
+            "troubleshooting": ["Periksa interface dan alamat IP pada setiap node.", "Pastikan versi simulator sesuai prasyarat dan adapter tetap pada segmen privat."],
+            "reset_steps": ["Simpan evidence yang diperlukan, lalu revert snapshot VM atau reset project simulator."],
+            "checklist": ["Scope lab dicatat", "Konfigurasi/observasi diverifikasi", "Evidence dan kesimpulan ditulis"],
+            "rubric": [
+                {"criterion": "Akurasi teknis", "weightPercent": 50, "description": "Langkah dan hasil sesuai konsep lab."},
+                {"criterion": "Verifikasi dan evidence", "weightPercent": 30, "description": "Bukti relevan dan dapat diulang."},
+                {"criterion": "Scope dan keselamatan", "weightPercent": 20, "description": "Batas jaringan dipatuhi."},
+            ],
+            "mitre_techniques": [],
+            "is_isolated_security_lab": False,
+        })
     for ld in lab_defs:
         if not db.query(Lab).filter(Lab.lab_code == ld["lab_code"]).first():
             db.add(

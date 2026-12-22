@@ -1,0 +1,12 @@
+NEXUS LAB-NET-008 — Authorized scope worksheet
+Use only learner-owned hosts on the isolated host-only subnet 10.10.80.0/24.
+
+Scanner VM: 10.10.80.10
+Authorized target VM: 10.10.80.20
+Allowed activity: limited host discovery and service inventory against the target above.
+Stop if the target address differs from the learner-owned VM.
+
+Example command (only after confirming the isolated adapter and target):
+nmap -sT -sV --top-ports 20 10.10.80.20
+
+Never use this worksheet against public or third-party systems.

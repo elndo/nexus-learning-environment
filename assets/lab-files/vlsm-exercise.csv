@@ -1,0 +1,5 @@
+subnet_name,required_hosts
+Users,50
+Servers,20
+Management,10
+Transit,2

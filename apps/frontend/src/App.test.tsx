@@ -41,9 +41,9 @@ describe('NEXUS Phase 1 UI Shell', () => {
     expect(screen.getByText(/Hasil Evaluasi/i)).toBeInTheDocument();
   });
 
-  it('shows honest screenshot placeholder and safety boundary in lab detail', () => {
+  it('shows honest screenshot placeholder and safety boundary in lab detail', async () => {
     renderAt('/labs/isolated-chr-ubuntu-baseline');
-    expect(screen.getByText(/Safety & Isolation Boundary/i)).toBeInTheDocument();
-    expect(screen.getByText('Screenshot belum tersedia')).toBeInTheDocument();
+    expect(await screen.findByText(/Safety & Isolation Boundary/i)).toBeInTheDocument();
+    expect(await screen.findByText('Screenshot belum tersedia')).toBeInTheDocument();
   });
 });

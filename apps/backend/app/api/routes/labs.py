@@ -43,6 +43,23 @@ ALLOWED_LAB_TEMPLATE_FILES = {
     "mikrotik-chr-lab-baseline.rsc",
     "ubuntu-netplan-lab.yaml",
     "sample-auth.log",
+    "switch-vlan-stp-baseline.txt",
+    "routing-static-ospf-baseline.txt",
+    "vlsm-exercise.csv",
+    "wireshark-capture-guide.txt",
+    "nmap-authorized-scope.txt",
+}
+
+LAB_TEMPLATE_FILES_BY_SLUG = {
+    "isolated-chr-ubuntu-baseline": ["mikrotik-chr-lab-baseline.rsc", "ubuntu-netplan-lab.yaml"],
+    "soc-ssh-bruteforce-triage": ["sample-auth.log"],
+    "ipv4-subnetting-vlsm": ["vlsm-exercise.csv"],
+    "vlan-trunk-stp-basics": ["switch-vlan-stp-baseline.txt"],
+    "static-routing-ospf-single-area": ["routing-static-ospf-baseline.txt"],
+    "dhcp-dns-nat-services": ["mikrotik-chr-lab-baseline.rsc", "ubuntu-netplan-lab.yaml"],
+    "linux-ssh-firewall-logs": ["ubuntu-netplan-lab.yaml"],
+    "wireshark-dns-tcp-dhcp": ["wireshark-capture-guide.txt"],
+    "nmap-authorized-lab-subnet": ["nmap-authorized-scope.txt"],
 }
 
 
@@ -56,6 +73,16 @@ class LabAttemptUpdateRequest(BaseModel):
 
 class SubnetCalcRequest(BaseModel):
     cidr: str = Field(min_length=7, max_length=20)
+
+
+class VlsmSubnetRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    required_hosts: int = Field(ge=1, le=65534)
+
+
+class VlsmCalcRequest(BaseModel):
+    network_cidr: str = Field(min_length=7, max_length=20)
+    subnets: list[VlsmSubnetRequest] = Field(min_length=1, max_length=32)
 
 
 def _loads(raw: str, fallback):
@@ -111,7 +138,7 @@ def _serialize_lab(lab: Lab) -> dict:
         "is_isolated_security_lab": lab.is_isolated_security_lab,
         "status": lab.status,
         "version": lab.version,
-        "template_files": sorted(ALLOWED_LAB_TEMPLATE_FILES),
+        "template_files": LAB_TEMPLATE_FILES_BY_SLUG.get(lab.slug, []),
     }
 
 
@@ -293,7 +320,7 @@ async def upload_lab_evidence(
     content = await file.read(settings.max_upload_bytes + 1)
     if len(content) > settings.max_upload_bytes:
         raise HTTPException(
-            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
             detail=f"Ukuran file melebihi batas maksimum {settings.max_upload_bytes // (1024 * 1024)} MB.",
         )
     if not _validate_evidence_magic(ext, content):
@@ -401,3 +428,49 @@ def calculate_ipv4_subnet(payload: SubnetCalcRequest) -> dict:
         "usable_hosts": usable_count,
         "sample_hosts": [str(h) for h in hosts[:4]],
     }
+
+
+@router.post("/subnet/vlsm")
+def calculate_vlsm(payload: VlsmCalcRequest) -> dict:
+    """Allocate largest-first IPv4 subnets without executing external tools."""
+    try:
+        base = ipaddress.IPv4Network(payload.network_cidr.strip(), strict=False)
+    except (ipaddress.AddressValueError, ipaddress.NetmaskValueError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail="Network IPv4 CIDR tidak valid.") from exc
+
+    indexed: list[tuple[int, VlsmSubnetRequest, int, int]] = []
+    for index, subnet in enumerate(payload.subnets):
+        # Reserve network and broadcast addresses for conventional IPv4 LANs.
+        prefix = 32 - (subnet.required_hosts + 2 - 1).bit_length()
+        if prefix < base.prefixlen or prefix < 0:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Kebutuhan host '{subnet.name}' tidak muat dalam {base.with_prefixlen}.",
+            )
+        size = 1 << (32 - prefix)
+        indexed.append((index, subnet, prefix, size))
+
+    cursor = int(base.network_address)
+    last = int(base.broadcast_address)
+    allocations: list[dict | None] = [None] * len(indexed)
+    for index, subnet, prefix, size in sorted(indexed, key=lambda item: (-item[3], item[0])):
+        aligned = ((cursor + size - 1) // size) * size
+        end = aligned + size - 1
+        if end > last:
+            raise HTTPException(status_code=400, detail="Kapasitas network induk tidak cukup untuk semua subnet.")
+        network = ipaddress.IPv4Network((aligned, prefix))
+        first = network.network_address + 1 if prefix <= 30 else network.network_address
+        final = network.broadcast_address - 1 if prefix <= 30 else network.broadcast_address
+        allocations[index] = {
+            "name": subnet.name.strip(),
+            "required_hosts": subnet.required_hosts,
+            "network": network.with_prefixlen,
+            "netmask": str(network.netmask),
+            "first_usable": str(first),
+            "last_usable": str(final),
+            "broadcast": str(network.broadcast_address),
+            "usable_hosts": max(0, network.num_addresses - 2),
+        }
+        cursor = end + 1
+
+    return {"parent_network": base.with_prefixlen, "allocations": allocations}

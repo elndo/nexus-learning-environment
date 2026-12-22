@@ -1,0 +1,12 @@
+NEXUS LAB-NET-007 — Wireshark local capture guide
+Capture only on the VM host-only adapter and only while generating traffic between learner-owned VMs.
+
+Suggested display filters:
+dns
+tcp
+dhcp
+icmp
+
+Observe a DNS query/response, TCP handshake, DHCP lease exchange, and ICMP echo within the lab.
+Record packet numbers, endpoints, protocol fields, and one conclusion per protocol.
+Do not capture unrelated host, LAN, or public network traffic.
