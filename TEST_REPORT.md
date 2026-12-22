@@ -1,0 +1,20 @@
+# TEST REPORT — NEXUS
+
+Laporan hasil pengujian aktual per fase. Hanya pengujian yang benar-benar dijalankan dan diverifikasi yang dicatat di sini.
+
+## Phase 0 — Foundation (2026-12-22)
+
+| Pemeriksaan | Perintah / Metode | Hasil Aktual | Status |
+| --- | --- | --- | --- |
+| Workspace contents | `Get-ChildItem -Force c:\Users\nando\NEXUS` | File `.docx` asli utuh, tidak tertimpa. | PASS |
+| Git repo init | `git init` | Repository berhasil diinisialisasi di `C:/Users/nando/NEXUS/.git/`. | PASS |
+| Environment script | `powershell -ExecutionPolicy Bypass -File .\scripts\check-env.ps1` | Seluruh toolchain terdeteksi; `npm.cmd` `11.16.0`, Python `3.12.4`, SQLite `3.45.3` FTS5 OK, Disk C: `122.7GB` kosong. | PASS |
+| npm wrapper | `cmd /c scripts\npm-nexus.cmd --version` | `11.16.0` tanpa OpenSSL error. | PASS |
+| SQLite FTS5 probe | `python -c "... CREATE VIRTUAL TABLE t USING fts5(x)..."` | `sqlite3: 3.45.3`, `FTS5: OK`. | PASS |
+| Node/npm mitigation | `$env:OPENSSL_CONF=""; npm.cmd --version` | `11.16.0` (tanpa OpenSSL error). | PASS |
+| Disk free check | `python -c "import shutil; ..."` | `C: total=494.4GB free=123.1GB used=371.2GB`. | PASS |
+
+### Unresolved Issues / Risks
+- `Get-CimInstance` diblokir oleh sandbox sehingga kapasitas RAM live tidak terbaca langsung (diasumsikan 8 GB sesuai spec baseline).
+- `npm.ps1` gagal karena ExecutionPolicy `Undefined`; dimitigasi dengan `npm.cmd` (ADR-002).
+- `OPENSSL_CONF=C:\xampp\apache\conf\openssl.cnf` memicu error di `node.exe`; dimitigasi per-proses (ADR-002).

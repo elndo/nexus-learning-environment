@@ -1,0 +1,84 @@
+# TASK BACKLOG — NEXUS
+
+Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh keputusan/input
+
+## Phase 0 — Foundation
+- [x] Baca seluruh 19 halaman `NEXUS_Master_Project_Specification_for_Antigravity.docx`
+- [x] Audit environment Windows (Git, Node, npm, Python, SQLite FTS5, disk, browser, lab tools)
+- [x] Inisialisasi Git repository dan `.gitignore`
+- [x] Buat struktur folder proyek (`docs/`, `references/`, `assets/`, `apps/`, `data/`, `tests/`, `scripts/`, `backups/`)
+- [x] Buat `README.md`, `PROJECT_STATUS.md`, `TASK_BACKLOG.md`, `CHANGELOG.md`, `NEXT_SESSION.md`, `TEST_REPORT.md`
+- [x] Buat salinan terstruktur `docs/MASTER_PROJECT_SPECIFICATION.md`
+- [x] Buat ADR-001 s.d. ADR-005
+- [x] Buat `docs/architecture/overview.md` dan `docs/architecture/database-schema-draft.md`
+- [x] Buat `docs/content-guidelines/asset-and-licensing-policy.md` dan `content-standards.md`
+- [x] Buat `references/source-registry.csv` dan `references/licenses/README.md`
+- [x] Buat dan jalankan `scripts/check-env.ps1`
+- [x] Buat Git checkpoint commit Phase 0
+
+## Phase 1 — Frontend Foundation
+- [ ] Periksa kompatibilitas dependensi dengan `scan_dependencies`
+- [ ] Setup `apps/frontend` (React + TypeScript + Vite + Tailwind CSS + React Router + Lucide)
+- [ ] Buat helper script Windows (`npm.cmd` + clear `OPENSSL_CONF` per-process)
+- [ ] Implementasikan design system dark-first (charcoal/navy + blue/cyan, accessible focus/contrast)
+- [ ] Implementasikan responsive shell (desktop sidebar, breadcrumb, global search bar, mobile drawer/nav)
+- [ ] Implementasikan semua halaman utama dengan label eksplisit `Representative Mock Data`: Dashboard, Learning Paths, Courses, Lesson Reader, Lab Center, Exam Interface, Career Simulation, Skill Matrix, Resource Library, Content Admin, Backup & Settings
+- [ ] Jalankan typecheck, lint, Vitest unit tests, production build (`vite build`)
+- [ ] Checkpoint Git Phase 1 & perbarui dokumen status
+
+## Phase 2 — Backend & Database
+- [ ] Setup `apps/backend/.venv` dengan FastAPI, SQLAlchemy 2.x, Pydantic v2, Alembic, pwdlib/Argon2, Pytest
+- [ ] Implementasikan schema model SQLAlchemy seluruh domain + FTS5 triggers/tables
+- [ ] Konfigurasi Alembic & uji migration dari DB kosong
+- [ ] Implementasikan autentikasi (`HttpOnly`, `SameSite=Lax` cookie session + CSRF double-submit token) & rate limiting
+- [ ] Implementasikan backend RBAC (`learner`, `editor`, `admin`) & audit log
+- [ ] Implementasikan security headers, strict CORS localhost, error handler generik
+- [ ] Implementasikan seed idempoten & API endpoints awal (auth, users/profile, health, paths/courses summary)
+- [ ] Hubungkan frontend ke API backend (auth flow, protected views, dashboard nyata)
+- [ ] Jalankan Pytest unit + integration tests, frontend build & test
+- [ ] Checkpoint Git Phase 2
+
+## Phase 3 — Learning & Assessment Engine
+- [ ] Verifikasi blueprint sertifikasi CCNA v1.1/v2.0, MTCNA, Network+, Security+, Linux (dari sumber resmi)
+- [ ] Implementasikan CRUD & repository untuk Learning Paths, Courses, Modules, Lessons, Glossary, Tags, References
+- [ ] Seed konten orisinal berkualitas (Indonesia + technical English) beserta diagram SVG orisinal
+- [ ] Implementasikan FTS5 global search API & UI
+- [ ] Implementasikan learning progress, notes, dan bookmarks
+- [ ] Implementasikan Question Bank (soal original multi-tipe + alasan opsi salah + objective mapping)
+- [ ] Implementasikan Timed Exam Engine dengan immutable attempt snapshots, flag/review, scoring, history, dan Recharts analytics
+- [ ] Uji konsistensi snapshot ujian & seluruh alur belajar
+- [ ] Checkpoint Git Phase 3
+
+## Phase 4 — Virtual Lab Center
+- [ ] Implementasikan Lab catalog, detail view, topology viewer (React Flow), prerequisites, IP table, steps, expected output, troubleshooting, reset/cleanup, safety note
+- [ ] Seed lab awal (Subnetting/VLSM, VLAN/STP, Static/OSPF, DHCP/DNS/NAT MikroTik & Ubuntu, Linux SSH/firewall, Wireshark capture guide, Nmap authorized subnet guide)
+- [ ] Buat lab config templates & interactive IPv4/VLSM calculator
+- [ ] Implementasikan evidence upload aman (allowlist, magic bytes, size limit, UUID filename, canonical path boundary, download `attachment` + `nosniff`, CSRF)
+- [ ] Implementasikan lab completion checklist & assessment rubric
+- [ ] Uji keamanan upload & path traversal
+- [ ] Checkpoint Git Phase 4
+
+## Phase 5 — Cybersecurity Center
+- [ ] Implementasikan kurikulum Cybersecurity: fundamentals, network security, Blue Team/SOC, SIEM, IR (NIST SP 800-61r3), MITRE ATT&CK mapping, vuln mgmt, OWASP Top 10 / WSTG, controlled Red Team exercises
+- [ ] Implementasikan log analysis workspace & auth log triage dataset lokal
+- [ ] Pastikan setiap lab keamanan memiliki scope boundary & safety attestation eksplisit
+- [ ] Uji unit/integration & verifikasi boundary keselamatan
+- [ ] Checkpoint Git Phase 5
+
+## Phase 6 — Career Simulation, Governance & Analytics
+- [ ] Implementasikan Career Simulation tickets (NOC, Network Engineer, IT Infrastructure, SOC) dengan SLA/priority, incident report, rubric evaluation
+- [ ] Implementasikan Skill Matrix berbasis evidence + gap analysis + portfolio export
+- [ ] Implementasikan Content Administration penuh (`Draft → In Review → Verified → Published → Deprecated`, versioning, media metadata, audit log)
+- [ ] Implementasikan parser aman PCAP/PCAPNG metadata & Nmap XML (`defusedxml`)
+- [ ] Evaluasi & dokumentasikan status integrasi GNS3 API
+- [ ] Uji parser, RBAC admin, dan career rubric scoring
+- [ ] Checkpoint Git Phase 6
+
+## Phase 7 — Integration, Offline, Backup & Final QA
+- [ ] Implementasikan PWA manifest, versioned Service Worker, dan Explicit Offline Content Packs
+- [ ] Implementasikan Backup & Restore (snapshot SQLite, manifest SHA-256, aset opsional, uji restore ke DB terpisah)
+- [ ] Dokumentasikan & sediakan panduan Local HTTPS opt-in untuk akses mobile LAN (`mkcert`)
+- [ ] Optimasi performa (code splitting, lazy routes, audit ukuran disk)
+- [ ] Lakukan Security Review Report, Accessibility & Responsive check, dan Playwright E2E (sekuensial)
+- [ ] Perbarui seluruh dokumentasi rilis & panduan akses laptop/mobile
+- [ ] Final Git checkpoint Phase 7

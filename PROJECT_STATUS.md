@@ -1,0 +1,43 @@
+# PROJECT STATUS — NEXUS
+
+**Terakhir diperbarui:** 2026-12-22  
+**Fase Aktif:** Phase 0 — Foundation (Selesai, menuju Phase 1)
+
+## Ringkasan Progres Fase
+
+| Fase | Nama | Status | Git Checkpoint | Catatan |
+| --- | --- | --- | --- | --- |
+| Phase 0 | Foundation | **DONE** | Commit awal Phase 0 | Dokumentasi, ADR 001–005, schema draft, source registry, asset policy, `.gitignore`, env checker selesai. |
+| Phase 1 | Frontend Foundation | PENDING | — | Berikutnya: React + TS + Vite + Tailwind design system & UI pages. |
+| Phase 2 | Backend & Database | PENDING | — | FastAPI, SQLAlchemy 2.x, SQLite FTS5, Alembic, auth cookie + CSRF, RBAC. |
+| Phase 3 | Learning & Assessment Engine | PENDING | — | Konten orisinal, FTS5 search, progress/notes/bookmarks, question bank, timed exam snapshots. |
+| Phase 4 | Virtual Lab Center | PENDING | — | Catalog, React Flow topology, files, configs, evidence upload aman, checklist & rubric. |
+| Phase 5 | Cybersecurity Center | PENDING | — | Blue Team, SOC, SIEM log triage, IR, MITRE ATT&CK, Web Security, isolated Red Team labs. |
+| Phase 6 | Career Simulation & Analytics | PENDING | — | NOC/NE/Infra/SOC tickets, SLA, skill matrix, content admin versioning, PCAP/Nmap XML parsers. |
+| Phase 7 | Integration, Offline & Final QA | PENDING | — | PWA, explicit offline packs, local HTTPS plan, backup/restore, security review, E2E QA. |
+
+## Environment Aktual (Terverifikasi 2026-12-22)
+
+- **OS:** Windows 11 (`NT 10.0.26300.0`)
+- **CPU:** 4 logical processors
+- **Disk `C:`:** `494,4 GB` total / `123,1 GB` kosong (baseline spec ~150 GB)
+- **Git:** `2.47.1.windows.1`
+- **Node.js / npm:** `v24.18.0` / `11.16.0` (via `npm.cmd` + per-process cleared `OPENSSL_CONF`)
+- **Python / SQLite:** `3.12.4` (`pip 24.0`, `venv` tersedia) / `3.45.3` (`FTS5: OK`)
+- **Browser:** Chrome & Edge tersedia
+- **Lab Tools:** VMware Workstation, VirtualBox, Wireshark, Cisco Packet Tracer 8.2.1 & 8.2.2, `winget`
+- **Belum terdeteksi di PATH/standar:** `nmap`, `mkcert`, `gns3`, `openssl`
+
+## Keputusan Arsitektur Aktif
+
+- [ADR-001](file:///c:/Users/nando/NEXUS/docs/ADR/ADR-001-workspace-layout.md) — Workspace root `c:\Users\nando\NEXUS` & `.docx` dipertahankan utuh.
+- [ADR-002](file:///c:/Users/nando/NEXUS/docs/ADR/ADR-002-node-npm-openssl-mitigation.md) — Mitigasi `npm.cmd` & `OPENSSL_CONF` per-proses.
+- [ADR-003](file:///c:/Users/nando/NEXUS/docs/ADR/ADR-003-local-first-sqlite-fts5.md) — Local-first SQLite + FTS5 + Repository/Service layer.
+- [ADR-004](file:///c:/Users/nando/NEXUS/docs/ADR/ADR-004-authentication-rbac-security.md) — Cookie session `HttpOnly` + CSRF + Argon2 + Backend RBAC.
+- [ADR-005](file:///c:/Users/nando/NEXUS/docs/ADR/ADR-005-lan-access-https-pwa.md) — Default `localhost`, LAN & Local HTTPS opt-in di Phase 7.
+
+## Risiko & Issue Terbuka
+
+- **Node.js v24 compatibility:** Perlu diverifikasi saat instalasi Vite/Vitest/Playwright di Phase 1.
+- **Ruang disk C: 123,1 GB kosong:** Jaga ukuran dependency, asset, dan backup agar tetap efisien.
+- **CCNA v1.1 → v2.0 (Februari 2027):** Wajib memverifikasi URL resmi Cisco sebelum mengaktifkan blueprint CCNA di Phase 3.

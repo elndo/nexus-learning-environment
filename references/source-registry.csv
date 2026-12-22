@@ -1,0 +1,30 @@
+source_id,category,publisher,title,url,version,license,last_checked,next_review_date,status,notes
+SRC-CISCO-CCNA-V2,Cisco,Cisco Learning Network,CCNA 200-301 v2.0 Exam Topics,https://learningnetwork.cisco.com/s/ccna-v2-exam-topics,v2.0,Vendor reference link only,2026-12-22,2027-01-15,Needs Verification,Transition target Feb 2027 per spec; verify before activating blueprint in Phase 3
+SRC-CISCO-CCNA-V11,Cisco,Cisco Learning Network,CCNA 200-301 v1.1 Exam Topics,https://learningnetwork.cisco.com/s/ccna-exam-topics,v1.1,Vendor reference link only,2026-12-22,2027-01-15,Needs Verification,Verify effective date and active status in Phase 3
+SRC-CISCO-CCNA-V2PDF,Cisco,Cisco Learning Content,200-301 CCNA v2.0 Exam Topics PDF,https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301_CCNA_v2.0_Exam_Topics_PDF.pdf,v2.0,Vendor copyright - link only,2026-12-22,2027-01-15,Needs Verification,Do not mirror copyrighted PDF in repo
+SRC-CISCO-NETACAD,Cisco,Cisco Networking Academy,Cisco NetAcad,https://www.netacad.com/,current,Vendor portal,2026-12-22,2027-03-22,Baseline Listed,Supplemental study reference
+SRC-MTK-TRAIN,MikroTik,MikroTik,MikroTik Training,https://mikrotik.com/training,current,Vendor portal,2026-12-22,2027-03-22,Baseline Listed,MTCNA official training portal
+SRC-MTK-DOCS,MikroTik,MikroTik,RouterOS Documentation,https://help.mikrotik.com/docs/,RouterOS v7,Vendor docs - link only,2026-12-22,2027-03-22,Baseline Listed,Check RouterOS version for CHR commands
+SRC-MTK-MTCNA,MikroTik,MikroTik,MTCNA Course Outline PDF,https://cdn.mikrotik.com/web-assets/training/course_outlines/MTCNA_course_outline.pdf,current,Vendor copyright - link only,2026-12-22,2027-03-22,Needs Verification,Verify latest MTCNA outline in Phase 3
+SRC-COMPTIA-NET,CompTIA,CompTIA,CompTIA Network+ Certification,https://www.comptia.org/certifications/network,current,Vendor portal,2026-12-22,2027-03-22,Needs Verification,Verify exam code and effective date in Phase 3
+SRC-COMPTIA-SEC,CompTIA,CompTIA,CompTIA Security+ Certification,https://www.comptia.org/certifications/security,current,Vendor portal,2026-12-22,2027-03-22,Needs Verification,Verify exam code and effective date in Phase 3
+SRC-COMPTIA-OBJ,CompTIA,CompTIA,CompTIA Exam Objectives,https://www.comptia.org/training/resources/exam-objectives,current,Vendor copyright - link only,2026-12-22,2027-03-22,Needs Verification,Reference objectives without copying dumps
+SRC-UBUNTU-DOCS,Linux,Canonical,Ubuntu Server Documentation,https://documentation.ubuntu.com/server/,current,CC-BY-SA / Vendor docs,2026-12-22,2027-03-22,Baseline Listed,Primary Linux Server reference
+SRC-KERNEL-DOCS,Linux,Linux Kernel Organization,Linux Kernel Documentation,https://www.kernel.org/doc/html/latest/,latest,GPLv2 / Docs license,2026-12-22,2027-03-22,Baseline Listed,Kernel and networking docs
+SRC-RFC,Standards,IETF,RFC Editor,https://www.rfc-editor.org/,current,IETF Trust Terms,2026-12-22,2027-06-22,Baseline Listed,Authoritative protocol standards
+SRC-IANA,Standards,IANA,IANA Registries,https://www.iana.org/,current,Public reference,2026-12-22,2027-06-22,Baseline Listed,Port numbers and protocol assignments
+SRC-WIRESHARK,Network Tools,Wireshark Foundation,Wireshark Documentation,https://www.wireshark.org/docs/,current,GPL / Docs license,2026-12-22,2027-03-22,Baseline Listed,Packet capture analysis reference
+SRC-NMAP,Network Tools,Nmap Project,Nmap Reference Guide,https://nmap.org/book/,current,NPSL / Docs license,2026-12-22,2027-03-22,Baseline Listed,Authorized lab subnet usage only
+SRC-GNS3-DOCS,Network Tools,GNS3,GNS3 Documentation,https://docs.gns3.com/,current,Open docs,2026-12-22,2027-03-22,Baseline Listed,Lab topology reference
+SRC-GNS3-API,Network Tools,GNS3,GNS3 REST API Endpoints,https://api.gns3.net/en/latest/endpoints.html,latest,Open docs,2026-12-22,2027-03-22,Needs Verification,Evaluate in Phase 6 only after version check
+SRC-MITRE-ATTACK,Security,MITRE,MITRE ATT&CK Matrix,https://attack.mitre.org/,current,MITRE Terms of Use,2026-12-22,2027-03-22,Baseline Listed,Primary threat taxonomy reference
+SRC-NIST-NICE,Security,NIST,NICE Workforce Framework,https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center,current,US Gov Public Domain,2026-12-22,2027-06-22,Baseline Listed,Career role skill alignment
+SRC-NIST-80061,Security,NIST,SP 800-61 Rev. 3 Incident Response,https://csrc.nist.gov/pubs/sp/800/61/r3/final,Rev. 3,US Gov Public Domain,2026-12-22,2027-06-22,Baseline Listed,Incident response lifecycle reference
+SRC-OWASP-TOP10,Security,OWASP,OWASP Top 10,https://owasp.org/projects/top-ten,current,CC-BY-SA 4.0,2026-12-22,2027-03-22,Baseline Listed,Web security learning baseline
+SRC-OWASP-WSTG,Security,OWASP,OWASP Web Security Testing Guide,https://owasp.org/www-project-web-security-testing-guide/,current,CC-BY-SA 4.0,2026-12-22,2027-03-22,Baseline Listed,Authorized lab testing reference
+SRC-CIS-BENCH,Security,CIS,CIS Benchmarks,https://www.cisecurity.org/cis-benchmarks,current,CIS Terms - link only,2026-12-22,2027-03-22,Baseline Listed,Hardening benchmark reference
+SRC-FASTAPI-SQL,Backend,Tiangolo,FastAPI SQL Databases Tutorial,https://fastapi.tiangolo.com/tutorial/sql-databases/,current,MIT / Docs,2026-12-22,2027-06-22,Baseline Listed,Backend architecture reference
+SRC-MDN-PWA,PWA,MDN Web Docs,PWA Caching & Service Workers,https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching,current,CC-BY-SA 2.5+,2026-12-22,2027-06-22,Baseline Listed,Phase 7 offline strategy reference
+SRC-OWASP-JUICESHOP,Lab Target,OWASP,OWASP Juice Shop,https://github.com/juice-shop/juice-shop,current,MIT,2026-12-22,2027-03-22,Baseline Listed,Isolated local lab only
+SRC-OWASP-WEBGOAT,Lab Target,OWASP,OWASP WebGoat,https://github.com/WebGoat/WebGoat,current,GPL-2.0,2026-12-22,2027-03-22,Baseline Listed,Isolated local lab only
+SRC-DVWA,Lab Target,digininja,DVWA,https://github.com/digininja/DVWA,current,GPL-3.0,2026-12-22,2027-03-22,Baseline Listed,Isolated local lab only

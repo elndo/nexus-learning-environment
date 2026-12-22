@@ -1,0 +1,52 @@
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.local
+.eslintcache
+
+# Runtime data, secrets, and local backups
+data/
+backups/
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+.env
+.env.*
+!.env.example
+jwt_secret.txt
+session_secret.txt
+
+# Local certs (mkcert / dev HTTPS)
+certs/
+*.pem
+*.key
+*.crt
+
+# Playwright / test artifacts
+test-results/
+playwright-report/
+blob-report/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.log
