@@ -1,6 +1,6 @@
 # NEXT SESSION — NEXUS
 
-**Checkpoint:** Phase 4 Virtual Lab Center completed; Phase 5 is next. Current implementation checkpoint: `bd0e57d` (Phase 4 work before the follow-up additions in this session).
+**Checkpoint:** Phase 4 Virtual Lab Center completed; Phase 5 is next. Implementation commit: `7e61d53`.
 
 ## What is already implemented
 
