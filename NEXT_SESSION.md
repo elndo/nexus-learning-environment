@@ -1,6 +1,6 @@
 # NEXT SESSION — NEXUS
 
-**Checkpoint:** Phase 4 completed (`7e61d53`). Phase 5 started with a Blue Team auth-log triage vertical slice; the current session's changes will have a separate checkpoint.
+**Checkpoint:** Phase 4 completed (`7e61d53`). Phase 5 auth-log triage vertical slice: `299b5c6`.
 
 ## Existing implementation
 
