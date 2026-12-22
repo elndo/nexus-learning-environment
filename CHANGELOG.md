@@ -14,6 +14,15 @@ Semua perubahan signifikan per fase dicatat di file ini.
 - Backend Pytest 11/11; frontend typecheck/lint; Vitest 4/4; production build; Alembic upgrade dari DB kosong.
 - Detail pengujian dan batasan dicatat di `TEST_REPORT.md`.
 
+## [0.5.0] - 2026-12-22 (Phase 5 — Initial Cybersecurity Vertical Slice)
+### Added
+- Synthetic auth.log parser with defensive classification for failed/invalid and accepted SSH events.
+- Local Blue Team triage view with event counts, frequent source summary, text/type filters, explicit scope acknowledgment, and a session-only review state.
+- Unit and UI tests for event parsing, malformed-line visibility, filters, counts, and the safety gate.
+
+### Status
+- Phase 5 remains in progress; incident workflow, SIEM alert reasoning, persisted evidence, curriculum, and isolated Red Team labs remain open.
+
 ## [0.3.0] - 2026-12-22 (Phase 3 — Learning & Assessment Engine)
 ### Added
 - API personal learning (`learning.py`) untuk progress, catatan, dan bookmark per pengguna.

@@ -59,9 +59,10 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [x] Checkpoint Git Phase 4 (commit dibuat setelah dokumentasi akhir diperbarui).
 
 ## Phase 5 — Cybersecurity Center
-- [ ] Berikutnya: audit UI/seed Cybersecurity yang sudah ada lalu buat Blue Team auth-log triage workspace untuk dataset sintetis lokal, dengan scope attestation.
+- [x] Audit UI/seed Cybersecurity yang ada dan verifikasi dataset lokal sintetis RFC 5737.
+- [~] Buat Blue Team auth-log triage workspace: parser, event counts/source summary, search/type filters, defensive scope acknowledgment; status review hanya di sesi UI dan belum persisten.
 - [ ] Implementasikan kurikulum Cybersecurity: fundamentals, network security, Blue Team/SOC, SIEM, IR (NIST SP 800-61r3), MITRE ATT&CK mapping, vuln mgmt, OWASP Top 10 / WSTG, controlled Red Team exercises
-- [ ] Implementasikan log analysis workspace & auth log triage dataset lokal
+- [ ] Lanjutkan ke event timeline/SIEM alert reasoning, incident workflow, dan persisten evidence review setelah vertical slice direview.
 - [ ] Pastikan setiap lab keamanan memiliki scope boundary & safety attestation eksplisit
 - [ ] Uji unit/integration & verifikasi boundary keselamatan
 - [ ] Checkpoint Git Phase 5

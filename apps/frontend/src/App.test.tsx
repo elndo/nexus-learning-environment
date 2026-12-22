@@ -46,4 +46,20 @@ describe('NEXUS Phase 1 UI Shell', () => {
     expect(await screen.findByText(/Safety & Isolation Boundary/i)).toBeInTheDocument();
     expect(await screen.findByText('Screenshot belum tersedia')).toBeInTheDocument();
   });
+
+  it('filters defensive auth events and requires scope acknowledgment before marking triage reviewed', async () => {
+    const user = userEvent.setup();
+    renderAt('/cybersecurity');
+    expect(await screen.findByRole('heading', { name: /Auth Log Triage Workspace/i })).toBeInTheDocument();
+    expect(screen.getByText('203.0.113.45 (6)')).toBeInTheDocument();
+
+    const reviewButton = screen.getByRole('button', { name: /Tandai triage ditinjau/i });
+    expect(reviewButton).toBeDisabled();
+    await user.click(screen.getByRole('checkbox', { name: /dataset sintetis lokal untuk tujuan defensif/i }));
+    await user.click(reviewButton);
+    expect(screen.getByText(/Triage ditinjau di sesi ini/i)).toHaveAttribute('role', 'status');
+
+    await user.type(screen.getByRole('textbox', { name: /Search auth log/i }), 'nexus-admin');
+    expect(await screen.findByText(/1 dari 7 baris event\./)).toBeInTheDocument();
+  });
 });

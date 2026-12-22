@@ -1,4 +1,3 @@
-import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
 import { AdminPage } from './pages/AdminPage';
@@ -8,6 +7,7 @@ import { CoursesPage } from './pages/CoursesPage';
 import { CybersecurityPage } from './pages/CybersecurityPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { ExamsPage } from './pages/ExamsPage';
+import { LabsPage } from './pages/LabsPage';
 import { LessonReaderPage } from './pages/LessonReaderPage';
 import { PathsPage } from './pages/PathsPage';
 import { AuthProvider } from './context/AuthContext';
@@ -16,12 +16,10 @@ import { ResourcesPage } from './pages/ResourcesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SkillsPage } from './pages/SkillsPage';
 
-const LabsPage = lazy(() => import('./pages/LabsPage').then((module) => ({ default: module.LabsPage })));
 
 export function AppRoutes() {
   return (
     <AppShell>
-      <Suspense fallback={<div className="p-6 text-sm text-nexus-muted">Memuat Virtual Lab Center…</div>}>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/paths" element={<PathsPage />} />
@@ -42,7 +40,6 @@ export function AppRoutes() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-      </Suspense>
     </AppShell>
   );
 }

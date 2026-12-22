@@ -12,7 +12,7 @@
 | Phase 2 | Backend & Database | **DONE** | `18baeb4` | FastAPI, SQLAlchemy 2.x, SQLite FTS5, Alembic `b0b908598ce7`, Argon2 + cookie session + CSRF + RBAC, seed idempoten, frontend auth/API client. Pytest 4/4 & Vitest 4/4 PASS. |
 | Phase 3 | Learning & Assessment Engine | **DONE** | Commit Phase 3 | Progress/notes/bookmarks API, FTS5 global search UI, question bank, timed exam immutable snapshots, CCNA v1.1/v2.0 verified (Feb 2/3, 2027). Pytest 6/6 & Vitest 4/4 PASS. |
 | Phase 4 | Virtual Lab Center | **DONE** | `7e61d53` | 10 lab; file per lab; React Flow schematic interaktif; CIDR/VLSM; checklist/rubric; evidence API. Backend 11/11, frontend Vitest 4/4, typecheck/lint/build PASS. |
-| Phase 5 | Cybersecurity Center | PENDING | — | Blue Team, SOC, SIEM log triage, IR, MITRE ATT&CK, Web Security, isolated Red Team labs. |
+| Phase 5 | Cybersecurity Center | IN PROGRESS | Checkpoint sesi ini | Blue Team auth-log triage workspace awal: parser, filter, ringkasan event, dan defensive scope gate; SOC/IR/SIEM/Web Security masih perlu dikembangkan. |
 | Phase 6 | Career Simulation & Analytics | PENDING | — | NOC/NE/Infra/SOC tickets, SLA, skill matrix, content admin versioning, PCAP/Nmap XML parsers. |
 | Phase 7 | Integration, Offline & Final QA | PENDING | — | PWA, explicit offline packs, local HTTPS plan, backup/restore, security review, E2E QA. |
 

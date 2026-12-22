@@ -69,3 +69,14 @@ Laporan hasil pengujian aktual per fase. Hanya pengujian yang benar-benar dijala
 - No Playwright/manual desktop-mobile browser review ran in this phase.
 - `TestClient` emits one Starlette deprecation warning about the current `httpx` integration; it does not fail tests.
 - npm reported 10 vulnerabilities during the React Flow install (4 moderate, 3 high, 3 critical). Dependency review is still open for Phase 7.
+
+## Phase 5 — Cybersecurity Center (initial vertical slice, 2026-12-22)
+
+| Pemeriksaan | Perintah / Metode | Hasil Aktual | Status |
+| --- | --- | --- | --- |
+| Auth-log parser unit tests | `scripts/npm-nexus.cmd test` | Parser classifies failed/accepted events and keeps malformed records visible: 2/2 passed. | PASS |
+| Frontend suite | `scripts/npm-nexus.cmd test` | Combined Vitest: 7/7 passed, including event summary, search/filter, and required defensive scope acknowledgment. | PASS |
+| Typecheck and lint | `scripts/npm-nexus.cmd run typecheck` / `run lint` | No TypeScript or ESLint errors. | PASS |
+| Production build | `scripts/npm-nexus.cmd run build` | Build passed; initial JS 308.61 kB, lazy React Flow topology chunk 256.14 kB (88.79 kB gzip). | PASS |
+
+Phase 5 remains IN PROGRESS. The triage review state is session-only and does not create persisted evidence.

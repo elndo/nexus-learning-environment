@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Calculator, Download, ImageOff, Save, ShieldAlert, Upload } from 'lucide-react';
 import { ConceptualDiagram } from '../components/diagrams/TopologySvg';
-import { LabTopology } from '../components/diagrams/LabTopology';
 import {
   Badge,
   Button,
@@ -16,6 +15,8 @@ import { useAuth } from '../context/AuthContext';
 import { MOCK_LABS } from '../data/mockData';
 import { ApiError, apiDownload, apiRequest } from '../lib/api';
 import type { ContentStatus, DifficultyLevel } from '../types/nexus';
+
+const LabTopology = lazy(() => import('../components/diagrams/LabTopology').then((module) => ({ default: module.LabTopology })));
 
 interface ApiLab {
   lab_code: string;
@@ -303,7 +304,9 @@ export function LabsPage() {
             <ConceptualDiagram kind="isolated-lab" />
             <div>
               <h2 className="mb-2 text-sm font-semibold">Topologi Interaktif</h2>
-              <LabTopology devices={lab.ip_table} />
+              <Suspense fallback={<div className="h-[340px] rounded-xl border border-nexus-border bg-nexus-bg" aria-label="Memuat topologi interaktif" />}>
+                <LabTopology devices={lab.ip_table} />
+              </Suspense>
               <p className="mt-1 text-[11px] text-nexus-muted">Diagram konseptual dari tabel IP lab; geser node untuk mengeksplorasi. Hubungan node ditampilkan sebagai keterhubungan ke segmen lab.</p>
             </div>
           </div>
