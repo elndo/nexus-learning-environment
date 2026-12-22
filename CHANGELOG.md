@@ -2,6 +2,18 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.1.0] - 2026-12-22 (Phase 1 — Frontend Foundation)
+### Added
+- Aplikasi frontend React 18 + TypeScript + Vite 6 + Tailwind CSS 3 + React Router di `apps/frontend/`.
+- Design system dark-first (charcoal/navy + blue/cyan), komponen UI aksesibel (`Card`, `Badge`, `StatusBadge`, `Button`, `ProgressBar`, `MockDataBanner`, `CodeBlock`, `Modal`).
+- Diagram SVG orisinal konseptual (`TopologySvg.tsx`) untuk OSI/TCP-IP encapsulation, VLAN trunking 802.1Q, dan Isolated Learning Lab.
+- 13 halaman fungsional berlabel `Representative Mock Data` (Dashboard, Learning Paths, Courses, Lesson Reader, Labs, Exams, Cybersecurity, Career Simulation, Skill Matrix, Certifications, Resources, Admin, Settings).
+- Unit test Vitest + React Testing Library (`src/App.test.tsx`).
+
+### Fixed
+- Pemisahan `vitest.config.ts` dari `vite.config.ts` untuk menghindari konflik tipe plugin antara Vite 6 dan Vitest 2.
+- Penambahan React Router v7 future flags untuk menghilangkan peringatan konsol.
+
 ## [0.0.0] - 2026-12-22 (Phase 0 — Foundation)
 ### Added
 - Audit environment Windows 11, Git, Node.js, npm, Python, SQLite FTS5, disk, browser, dan lab tools.

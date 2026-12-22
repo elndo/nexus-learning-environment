@@ -18,3 +18,17 @@ Laporan hasil pengujian aktual per fase. Hanya pengujian yang benar-benar dijala
 - `Get-CimInstance` diblokir oleh sandbox sehingga kapasitas RAM live tidak terbaca langsung (diasumsikan 8 GB sesuai spec baseline).
 - `npm.ps1` gagal karena ExecutionPolicy `Undefined`; dimitigasi dengan `npm.cmd` (ADR-002).
 - `OPENSSL_CONF=C:\xampp\apache\conf\openssl.cnf` memicu error di `node.exe`; dimitigasi per-proses (ADR-002).
+
+## Phase 1 — Frontend Foundation (2026-12-22)
+
+| Pemeriksaan | Perintah | Hasil Aktual | Status |
+| --- | --- | --- | --- |
+| TypeScript check | `scripts\npm-nexus.cmd run typecheck` | Zero errors (`tsc --noEmit`). | PASS |
+| ESLint | `scripts\npm-nexus.cmd run lint` | Zero errors / warnings. | PASS |
+| Unit / UI tests | `scripts\npm-nexus.cmd run test` | `src/App.test.tsx`: 4/4 passed (`1345ms`). | PASS |
+| Production build | `scripts\npm-nexus.cmd run build` | `dist/index.html 0.81 kB`, `index.css 20.66 kB`, `index.js 270.97 kB` (gzip `81.04 kB`). | PASS |
+| Disk footprint | Python folder size check | `node_modules: 174.1MB`, `dist: 0.29MB`. | PASS |
+
+### Unresolved Issues / Risks (Phase 1)
+- `npm install` melaporkan `10 vulnerabilities (4 moderate, 3 high, 3 critical)` — akan diaudit detail dengan `npm audit` pada Phase 7 (Security Review).
+- Verifikasi visual browser desktop/mobile (Playwright / browser check) dijadwalkan setelah integrasi backend atau pada QA akhir.

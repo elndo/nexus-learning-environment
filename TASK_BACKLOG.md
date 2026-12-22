@@ -17,14 +17,14 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [x] Buat Git checkpoint commit Phase 0
 
 ## Phase 1 — Frontend Foundation
-- [ ] Periksa kompatibilitas dependensi dengan `scan_dependencies`
-- [ ] Setup `apps/frontend` (React + TypeScript + Vite + Tailwind CSS + React Router + Lucide)
-- [ ] Buat helper script Windows (`npm.cmd` + clear `OPENSSL_CONF` per-process)
-- [ ] Implementasikan design system dark-first (charcoal/navy + blue/cyan, accessible focus/contrast)
-- [ ] Implementasikan responsive shell (desktop sidebar, breadcrumb, global search bar, mobile drawer/nav)
-- [ ] Implementasikan semua halaman utama dengan label eksplisit `Representative Mock Data`: Dashboard, Learning Paths, Courses, Lesson Reader, Lab Center, Exam Interface, Career Simulation, Skill Matrix, Resource Library, Content Admin, Backup & Settings
-- [ ] Jalankan typecheck, lint, Vitest unit tests, production build (`vite build`)
-- [ ] Checkpoint Git Phase 1 & perbarui dokumen status
+- [x] Periksa kompatibilitas dependensi (`scan_dependencies` sidecar tidak aktif, dicatat)
+- [x] Setup `apps/frontend` (React + TypeScript + Vite + Tailwind CSS + React Router + Lucide)
+- [x] Buat helper script Windows (`scripts/npm-nexus.cmd`: `npm.cmd` + clear `OPENSSL_CONF` per-process)
+- [x] Implementasikan design system dark-first (charcoal/navy + blue/cyan, accessible focus/contrast)
+- [x] Implementasikan responsive shell (desktop sidebar, breadcrumb, global search bar, mobile drawer/nav)
+- [x] Implementasikan semua halaman utama dengan label eksplisit `Representative Mock Data`: Dashboard, Learning Paths, Courses, Lesson Reader, Lab Center, Exam Interface, Career Simulation, Skill Matrix, Resource Library, Content Admin, Backup & Settings
+- [x] Jalankan typecheck, lint, Vitest unit tests, production build (`vite build`)
+- [x] Checkpoint Git Phase 1 & perbarui dokumen status
 
 ## Phase 2 — Backend & Database
 - [ ] Setup `apps/backend/.venv` dengan FastAPI, SQLAlchemy 2.x, Pydantic v2, Alembic, pwdlib/Argon2, Pytest

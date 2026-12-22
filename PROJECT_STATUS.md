@@ -1,15 +1,15 @@
 # PROJECT STATUS — NEXUS
 
 **Terakhir diperbarui:** 2026-12-22  
-**Fase Aktif:** Phase 0 — Foundation (Selesai, menuju Phase 1)
+**Fase Aktif:** Phase 1 — Frontend Foundation (Selesai, menuju Phase 2)
 
 ## Ringkasan Progres Fase
 
 | Fase | Nama | Status | Git Checkpoint | Catatan |
 | --- | --- | --- | --- | --- |
-| Phase 0 | Foundation | **DONE** | Commit awal Phase 0 | Dokumentasi, ADR 001–005, schema draft, source registry, asset policy, `.gitignore`, env checker selesai. |
-| Phase 1 | Frontend Foundation | PENDING | — | Berikutnya: React + TS + Vite + Tailwind design system & UI pages. |
-| Phase 2 | Backend & Database | PENDING | — | FastAPI, SQLAlchemy 2.x, SQLite FTS5, Alembic, auth cookie + CSRF, RBAC. |
+| Phase 0 | Foundation | **DONE** | `73975a2` | Dokumentasi, ADR 001–005, schema draft, source registry, asset policy, `.gitignore`, env checker selesai. |
+| Phase 1 | Frontend Foundation | **DONE** | Commit Phase 1 | React + TS + Vite + Tailwind dark-first UI, 13 modul/halaman berlabel mock, SVG konseptual, `typecheck`/`lint`/`vitest` (4/4)/`build` PASS (`dist 0.29 MB`). |
+| Phase 2 | Backend & Database | PENDING | — | Berikutnya: FastAPI, SQLAlchemy 2.x, SQLite FTS5, Alembic, auth cookie + CSRF, RBAC. |
 | Phase 3 | Learning & Assessment Engine | PENDING | — | Konten orisinal, FTS5 search, progress/notes/bookmarks, question bank, timed exam snapshots. |
 | Phase 4 | Virtual Lab Center | PENDING | — | Catalog, React Flow topology, files, configs, evidence upload aman, checklist & rubric. |
 | Phase 5 | Cybersecurity Center | PENDING | — | Blue Team, SOC, SIEM log triage, IR, MITRE ATT&CK, Web Security, isolated Red Team labs. |

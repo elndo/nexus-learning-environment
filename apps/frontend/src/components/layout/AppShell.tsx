@@ -1,0 +1,223 @@
+import { useState, type ReactNode } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import {
+  Award,
+  BarChart3,
+  BookOpen,
+  Briefcase,
+  ClipboardCheck,
+  Database,
+  FlaskConical,
+  LayoutDashboard,
+  Library,
+  Menu,
+  Route,
+  Search,
+  Settings,
+  Shield,
+  ShieldAlert,
+  X,
+} from 'lucide-react';
+
+interface NavItem {
+  to: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+}
+
+const NAV_GROUPS: { heading: string; items: NavItem[] }[] = [
+  {
+    heading: 'Core Learning',
+    items: [
+      { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+      { to: '/paths', label: 'Learning Paths', icon: Route },
+      { to: '/courses', label: 'Courses & Lessons', icon: BookOpen },
+      { to: '/certifications', label: 'Certifications', icon: Award },
+    ],
+  },
+  {
+    heading: 'Practice & Labs',
+    items: [
+      { to: '/exams', label: 'Question Bank & Exam', icon: ClipboardCheck },
+      { to: '/labs', label: 'Virtual Lab Center', icon: FlaskConical },
+      { to: '/cybersecurity', label: 'Cybersecurity Center', icon: ShieldAlert },
+      { to: '/career', label: 'Career Simulation', icon: Briefcase },
+    ],
+  },
+  {
+    heading: 'Tracking & Admin',
+    items: [
+      { to: '/skills', label: 'Skill Matrix', icon: BarChart3 },
+      { to: '/resources', label: 'Resource Library', icon: Library },
+      { to: '/admin', label: 'Content Admin', icon: Database },
+      { to: '/settings', label: 'Backup & Settings', icon: Settings },
+    ],
+  },
+];
+
+function getBreadcrumbLabel(pathname: string): string {
+  if (pathname === '/') return 'Dashboard';
+  if (pathname.startsWith('/paths')) return 'Learning Paths';
+  if (pathname.startsWith('/courses')) return 'Courses';
+  if (pathname.startsWith('/lessons')) return 'Lesson Reader';
+  if (pathname.startsWith('/labs')) return 'Virtual Lab Center';
+  if (pathname.startsWith('/exams')) return 'Exam Engine';
+  if (pathname.startsWith('/cybersecurity')) return 'Cybersecurity Center';
+  if (pathname.startsWith('/career')) return 'Career Simulation';
+  if (pathname.startsWith('/skills')) return 'Skill Matrix';
+  if (pathname.startsWith('/certifications')) return 'Certifications';
+  if (pathname.startsWith('/resources')) return 'Resource Library';
+  if (pathname.startsWith('/admin')) return 'Content Admin';
+  if (pathname.startsWith('/settings')) return 'Backup & Settings';
+  return 'NEXUS';
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  function handleSearchSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (!q) return;
+    navigate(`/courses?q=${encodeURIComponent(q)}`);
+    setMobileOpen(false);
+  }
+
+  const sidebarContent = (
+    <div className="flex h-full flex-col">
+      <div className="flex items-center justify-between border-b border-nexus-border px-4 py-4">
+        <Link
+          to="/"
+          onClick={() => setMobileOpen(false)}
+          className="flex items-center gap-2.5 text-nexus-text"
+        >
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/20 text-sky-400 ring-1 ring-sky-500/40">
+            <Shield className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div>
+            <div className="text-sm font-bold tracking-wide">NEXUS</div>
+            <div className="text-[11px] text-nexus-muted">NetEng &amp; Cyber Lab</div>
+          </div>
+        </Link>
+        <button
+          type="button"
+          className="rounded-md p-1 text-nexus-muted hover:bg-nexus-elevated lg:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-label="Tutup navigasi"
+        >
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Navigasi utama">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.heading} className="mb-5">
+            <div className="mb-1.5 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-nexus-muted/80">
+              {group.heading}
+            </div>
+            <ul className="space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      end={item.to === '/'}
+                      onClick={() => setMobileOpen(false)}
+                      className={({ isActive }) =>
+                        `flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors ${
+                          isActive
+                            ? 'bg-sky-500/15 font-medium text-sky-300 ring-1 ring-sky-500/30'
+                            : 'text-nexus-muted hover:bg-nexus-elevated hover:text-nexus-text'
+                        }`
+                      }
+                    >
+                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{item.label}</span>
+                    </NavLink>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      <div className="border-t border-nexus-border p-3 text-[11px] text-nexus-muted">
+        <div className="flex items-center justify-between">
+          <span>Mode</span>
+          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-300">Phase 1 UI</span>
+        </div>
+        <p className="mt-1 text-nexus-muted/80">Localhost only • Offline-first roadmap</p>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-nexus-bg text-nexus-text">
+      {/* Desktop Sidebar */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-nexus-border bg-nexus-surface lg:block">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-40 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+          <div
+            className="fixed inset-0 bg-slate-950/75"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="relative z-10 w-64 max-w-[82vw] border-r border-nexus-border bg-nexus-surface">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Main column */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-nexus-border bg-nexus-surface/95 px-4 backdrop-blur">
+          <button
+            type="button"
+            className="rounded-lg p-1.5 text-nexus-muted hover:bg-nexus-elevated hover:text-nexus-text lg:hidden"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Buka navigasi"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+
+          <div className="hidden items-center gap-2 text-xs text-nexus-muted sm:flex">
+            <Link to="/" className="hover:text-nexus-text">NEXUS</Link>
+            <span>/</span>
+            <span className="font-medium text-nexus-text">{getBreadcrumbLabel(location.pathname)}</span>
+          </div>
+
+          <form onSubmit={handleSearchSubmit} className="ml-auto flex w-full max-w-xs items-center gap-2">
+            <label htmlFor="global-search" className="sr-only">
+              Cari course atau materi
+            </label>
+            <div className="relative w-full">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-nexus-muted" aria-hidden="true" />
+              <input
+                id="global-search"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari course, topik..."
+                className="w-full rounded-lg border border-nexus-border bg-nexus-bg py-1.5 pl-8 pr-3 text-sm text-nexus-text placeholder:text-nexus-muted/70 focus:border-sky-500"
+              />
+            </div>
+          </form>
+
+          <span className="hidden rounded-full border border-nexus-border bg-nexus-elevated px-2.5 py-1 text-xs font-medium text-nexus-text md:inline-flex">
+            Learner
+          </span>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">{children}</main>
+      </div>
+    </div>
+  );
+}
