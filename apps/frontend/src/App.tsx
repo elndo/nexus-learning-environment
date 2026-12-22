@@ -10,6 +10,8 @@ import { ExamsPage } from './pages/ExamsPage';
 import { LabsPage } from './pages/LabsPage';
 import { LessonReaderPage } from './pages/LessonReaderPage';
 import { PathsPage } from './pages/PathsPage';
+import { AuthProvider } from './context/AuthContext';
+import { LoginPage } from './pages/LoginPage';
 import { ResourcesPage } from './pages/ResourcesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SkillsPage } from './pages/SkillsPage';
@@ -34,6 +36,7 @@ export function AppRoutes() {
         <Route path="/resources" element={<ResourcesPage />} />
         <Route path="/admin" element={<AdminPage />} />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppShell>
@@ -43,7 +46,9 @@ export function AppRoutes() {
 export default function App() {
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <AppRoutes />
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
     </BrowserRouter>
   );
 }

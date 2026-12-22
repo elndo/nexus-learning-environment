@@ -32,3 +32,13 @@ Laporan hasil pengujian aktual per fase. Hanya pengujian yang benar-benar dijala
 ### Unresolved Issues / Risks (Phase 1)
 - `npm install` melaporkan `10 vulnerabilities (4 moderate, 3 high, 3 critical)` — akan diaudit detail dengan `npm audit` pada Phase 7 (Security Review).
 - Verifikasi visual browser desktop/mobile (Playwright / browser check) dijadwalkan setelah integrasi backend atau pada QA akhir.
+
+## Phase 2 — Backend & Database (2026-12-22)
+
+| Pemeriksaan | Perintah | Hasil Aktual | Status |
+| --- | --- | --- | --- |
+| Alembic migration | `alembic revision --autogenerate && alembic upgrade head` | Revision `b0b908598ce7` berhasil diterapkan pada SQLite. | PASS |
+| Idempotent seed (x2) | `python -m app.seed` (dua kali) | Identik: `paths: 4, courses: 4, lessons: 4, questions: 5, labs: 3, tickets: 4, sources: 29, fts_indexed: 49`. | PASS |
+| Backend integration tests | `pytest -v` (di luar sandbox karena `socketpair`) | `tests/test_phase2_api.py`: 4/4 passed (`5.20s`), 1 deprecation warning (`httpx2`). | PASS |
+| Frontend checks after API wiring | `typecheck`, `lint`, `vitest`, `build` | Zero TS/lint errors, Vitest 4/4 passed, `dist/assets/index-dOvdpTYQ.js` (`279.52 kB`, gzip `83.49 kB`). | PASS |
+| Disk footprint | Python folder size check | `apps/backend/.venv: 72.4MB`, `data/: 0.66MB`. | PASS |

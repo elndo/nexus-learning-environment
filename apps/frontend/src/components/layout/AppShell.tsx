@@ -10,6 +10,8 @@ import {
   FlaskConical,
   LayoutDashboard,
   Library,
+  LogIn,
+  LogOut,
   Menu,
   Route,
   Search,
@@ -18,6 +20,7 @@ import {
   ShieldAlert,
   X,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 interface NavItem {
   to: string;
@@ -77,6 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [searchQuery, setSearchQuery] = useState('');
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, backendOnline, logout } = useAuth();
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -148,10 +152,16 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="border-t border-nexus-border p-3 text-[11px] text-nexus-muted">
         <div className="flex items-center justify-between">
-          <span>Mode</span>
-          <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-300">Phase 1 UI</span>
+          <span>Backend</span>
+          <span
+            className={`rounded px-1.5 py-0.5 ${
+              backendOnline ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'
+            }`}
+          >
+            {backendOnline ? 'API Online' : 'Offline Preview'}
+          </span>
         </div>
-        <p className="mt-1 text-nexus-muted/80">Localhost only • Offline-first roadmap</p>
+        <p className="mt-1 text-nexus-muted/80">127.0.0.1 local-first</p>
       </div>
     </div>
   );
@@ -211,9 +221,29 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           </form>
 
-          <span className="hidden rounded-full border border-nexus-border bg-nexus-elevated px-2.5 py-1 text-xs font-medium text-nexus-text md:inline-flex">
-            Learner
-          </span>
+          {user ? (
+            <div className="hidden items-center gap-2 md:flex">
+              <span className="rounded-full border border-nexus-border bg-nexus-elevated px-2.5 py-1 text-xs font-medium text-nexus-text">
+                {user.display_name} ({user.roles[0] ?? 'learner'})
+              </span>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                aria-label="Keluar"
+                className="inline-flex items-center gap-1 rounded-lg border border-nexus-border px-2 py-1 text-xs text-nexus-muted hover:bg-nexus-elevated hover:text-nexus-text"
+              >
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <Link
+              to="/login"
+              className="hidden items-center gap-1.5 rounded-lg border border-nexus-border bg-nexus-elevated px-2.5 py-1 text-xs font-medium text-nexus-text hover:border-sky-500/60 md:inline-flex"
+            >
+              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Login</span>
+            </Link>
+          )}
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">{children}</main>

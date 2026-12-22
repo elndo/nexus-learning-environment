@@ -2,6 +2,15 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.2.0] - 2026-12-22 (Phase 2 — Backend & Database)
+### Added
+- Backend FastAPI + SQLAlchemy 2.x + Pydantic v2 + SQLite FTS5 + Alembic di `apps/backend/`.
+- Migrasi awal Alembic (`b0b908598ce7_initial_nexus_schema.py`).
+- Keamanan backend: Argon2 password hashing, opaque server-side sessions (`HttpOnly`, `SameSite=Lax`), double-submit CSRF token validation, sliding-window rate limiter, backend RBAC (`learner`, `editor`, `admin`), audit logs, masked PII email, security headers, strict localhost CORS.
+- Seed idempoten bebas password hardcoded (`app/seed.py`).
+- Integrasi frontend (`src/lib/api.ts`, `AuthContext.tsx`, `LoginPage.tsx`, `AppShell.tsx`, `DashboardPage.tsx`) dan launcher `scripts/start-dev.ps1`.
+- Integration tests Pytest (`tests/test_phase2_api.py`).
+
 ## [0.1.0] - 2026-12-22 (Phase 1 — Frontend Foundation)
 ### Added
 - Aplikasi frontend React 18 + TypeScript + Vite 6 + Tailwind CSS 3 + React Router di `apps/frontend/`.

@@ -1,9 +1,54 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Briefcase, ClipboardCheck, FlaskConical } from 'lucide-react';
 import { Badge, Card, MockDataBanner, ProgressBar, SectionHeader } from '../components/ui/Primitives';
+import { useAuth } from '../context/AuthContext';
 import { MOCK_COURSES, MOCK_LABS, MOCK_PATHS, MOCK_TICKETS } from '../data/mockData';
+import { apiRequest } from '../lib/api';
+
+interface DashboardSummary {
+  courses_count: number;
+  lessons_count: number;
+  labs_count: number;
+  tickets_count: number;
+  questions_count: number;
+  completed_lessons: number;
+  authenticated: boolean;
+}
 
 export function DashboardPage() {
+  const { backendOnline } = useAuth();
+  const [summary, setSummary] = useState<DashboardSummary | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!backendOnline) return;
+    apiRequest<DashboardSummary>('/api/dashboard/summary')
+      .then((data) => {
+        if (active) setSummary(data);
+      })
+      .catch(() => {
+        if (active) setSummary(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [backendOnline]);
+
+  const liveStats = summary
+    ? [
+        { label: 'Courses (DB)', value: `${summary.courses_count}`, sub: `${summary.lessons_count} lessons tersedia`, icon: BookOpen },
+        { label: 'Labs (DB)', value: `${summary.labs_count}`, sub: 'Terisolasi / aman', icon: FlaskConical },
+        { label: 'Tiket Simulasi (DB)', value: `${summary.tickets_count}`, sub: 'NOC • NE • Infra • SOC', icon: Briefcase },
+        { label: 'Lesson Selesai', value: `${summary.completed_lessons} / ${summary.lessons_count}`, sub: summary.authenticated ? 'Data pengguna aktif' : 'Login untuk melacak', icon: ClipboardCheck },
+      ]
+    : [
+        { label: 'Course Aktif', value: `${MOCK_COURSES.length}`, sub: 'Data representatif', icon: BookOpen },
+        { label: 'Lab Tersedia', value: `${MOCK_LABS.length}`, sub: 'Terisolasi / aman', icon: FlaskConical },
+        { label: 'Tiket Simulasi', value: `${MOCK_TICKETS.length}`, sub: 'NOC • SOC • Infra', icon: Briefcase },
+        { label: 'Target Mingguan', value: '3 / 5', sub: 'Preview offline', icon: ClipboardCheck },
+      ];
+
   return (
     <div>
       <SectionHeader
@@ -19,15 +64,10 @@ export function DashboardPage() {
         }
       />
 
-      <MockDataBanner />
+      {!summary && <MockDataBanner />}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          { label: 'Course Aktif', value: `${MOCK_COURSES.length}`, sub: 'Data representatif', icon: BookOpen },
-          { label: 'Lab Tersedia', value: `${MOCK_LABS.length}`, sub: 'Terisolasi / aman', icon: FlaskConical },
-          { label: 'Tiket Simulasi', value: `${MOCK_TICKETS.length}`, sub: 'NOC • SOC • Infra', icon: Briefcase },
-          { label: 'Target Mingguan', value: '3 / 5', sub: 'Preview Phase 1', icon: ClipboardCheck },
-        ].map((stat) => {
+        {liveStats.map((stat) => {
           const Icon = stat.icon;
           return (
             <Card key={stat.label} className="flex items-start justify-between">
@@ -64,7 +104,7 @@ export function DashboardPage() {
                   </div>
                   <Badge tone="accent">{path.level}</Badge>
                 </div>
-                <ProgressBar value={path.progressPercent} label="Progres (mock preview)" />
+                <ProgressBar value={path.progressPercent} label="Progres (sinkron penuh di Phase 3)" />
               </div>
             ))}
           </div>
@@ -81,7 +121,7 @@ export function DashboardPage() {
               className="block rounded-lg border border-nexus-border bg-nexus-bg/70 p-3 text-sm hover:border-sky-500/60"
             >
               <div className="font-medium text-sky-300">Lesson: OSI, TCP/IP &amp; Encapsulation</div>
-              <div className="mt-0.5 text-xs text-nexus-muted">25 menit • Verified preview</div>
+              <div className="mt-0.5 text-xs text-nexus-muted">25 menit • Verified</div>
             </Link>
             <Link
               to="/labs/isolated-chr-ubuntu-baseline"
@@ -94,8 +134,8 @@ export function DashboardPage() {
               to="/exams"
               className="block rounded-lg border border-nexus-border bg-nexus-bg/70 p-3 text-sm hover:border-sky-500/60"
             >
-              <div className="font-medium text-sky-300">Preview: Exam Runner</div>
-              <div className="mt-0.5 text-xs text-nexus-muted">3 soal contoh original</div>
+              <div className="font-medium text-sky-300">Mock Exam: Foundations</div>
+              <div className="mt-0.5 text-xs text-nexus-muted">Soal original terverifikasi</div>
             </Link>
           </div>
         </Card>

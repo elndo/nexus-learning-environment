@@ -27,16 +27,16 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [x] Checkpoint Git Phase 1 & perbarui dokumen status
 
 ## Phase 2 — Backend & Database
-- [ ] Setup `apps/backend/.venv` dengan FastAPI, SQLAlchemy 2.x, Pydantic v2, Alembic, pwdlib/Argon2, Pytest
-- [ ] Implementasikan schema model SQLAlchemy seluruh domain + FTS5 triggers/tables
-- [ ] Konfigurasi Alembic & uji migration dari DB kosong
-- [ ] Implementasikan autentikasi (`HttpOnly`, `SameSite=Lax` cookie session + CSRF double-submit token) & rate limiting
-- [ ] Implementasikan backend RBAC (`learner`, `editor`, `admin`) & audit log
-- [ ] Implementasikan security headers, strict CORS localhost, error handler generik
-- [ ] Implementasikan seed idempoten & API endpoints awal (auth, users/profile, health, paths/courses summary)
-- [ ] Hubungkan frontend ke API backend (auth flow, protected views, dashboard nyata)
-- [ ] Jalankan Pytest unit + integration tests, frontend build & test
-- [ ] Checkpoint Git Phase 2
+- [x] Setup `apps/backend/.venv` dengan FastAPI, SQLAlchemy 2.x, Pydantic v2, Alembic, argon2-cffi, defusedxml, Pytest, httpx
+- [x] Implementasikan schema model SQLAlchemy seluruh domain + FTS5 table
+- [x] Konfigurasi Alembic & uji migration dari DB kosong (`b0b908598ce7`)
+- [x] Implementasikan autentikasi (`HttpOnly`, `SameSite=Lax` cookie session + CSRF double-submit token) & rate limiting
+- [x] Implementasikan backend RBAC (`learner`, `editor`, `admin`) & audit log
+- [x] Implementasikan security headers, strict CORS localhost, error handler generik
+- [x] Implementasikan seed idempoten tanpa hardcoded password & API endpoints awal
+- [x] Hubungkan frontend ke API backend (auth flow, login/bootstrap page, live dashboard summary)
+- [x] Jalankan Pytest unit + integration tests, frontend build & test
+- [x] Checkpoint Git Phase 2
 
 ## Phase 3 — Learning & Assessment Engine
 - [ ] Verifikasi blueprint sertifikasi CCNA v1.1/v2.0, MTCNA, Network+, Security+, Linux (dari sumber resmi)
