@@ -1,18 +1,25 @@
 # NEXT SESSION — NEXUS
 
-**Checkpoint terakhir:** Phase 3 — Learning & Assessment Engine selesai (2026-12-22).
+**Checkpoint terakhir:** Phase 4 — Virtual Lab Center, implementasi berjalan (2026-12-22).
 
-## Cara Melanjutkan Tanpa Mengulang Analisis
+## Status dan lanjutan
 
-1. Baca [PROJECT_STATUS.md](file:///c:/Users/nando/NEXUS/PROJECT_STATUS.md) dan [TASK_BACKLOG.md](file:///c:/Users/nando/NEXUS/TASK_BACKLOG.md).
-2. Pytest `6/6` (run di luar sandbox) dan Frontend `typecheck`/`lint`/`vitest` (4/4)/`build` lulus.
-3. **Langkah berikutnya (Phase 4 — Virtual Lab Center):**
-   - Tambahkan template file konfigurasi di `assets/lab-files/`.
-   - Tambahkan API `app/api/routes/labs.py`: catalog, detail, checklist/rubric state, safety acknowledgement gate, **secure evidence upload** (allowlist extension + magic bytes, max size, UUID filename, canonical path boundary, download `attachment` + `X-Content-Type-Options: nosniff`, CSRF).
-   - Integrasikan `LabsPage.tsx` dengan backend + tambahkan **IPv4 Subnetting / VLSM Calculator** interaktif!
-   - Uji keamanan upload & path traversal di `tests/test_phase4_labs.py`.
+Phase 3 sudah selesai pada commit `328aed9`. Perubahan Phase 4 mencakup route katalog/detail/attempt, upload dan download evidence, kalkulator IPv4 CIDR, UI Labs, file konfigurasi, dan tes backend. Perubahan tersebut sudah dicatat dalam checkpoint Git terbaru.
 
-## Batasan yang Harus Tetap Dipatuhi
-- Eksekusi sekuensial (1 build/test per waktu; RAM baseline 8 GB).
-- Tidak memakai Docker Desktop, tidak mengubah env global Windows tanpa izin.
-- Selalu ikuti `mandatory-secure-web-skills`: no `localStorage`/`sessionStorage` untuk auth token, no `dangerouslySetInnerHTML` tanpa `DOMPurify`, no `alert/confirm/prompt`, bind server testing ke `127.0.0.1` / `localhost`.
+Lanjutkan Phase 4 dengan urutan berikut:
+
+1. Pulihkan Python 3.12/venv backend (interpreter path di `.venv` sudah tidak tersedia), lalu jalankan `pytest` termasuk `tests/test_phase4_labs.py`.
+2. Periksa dan perbaiki temuan dari pengujian API upload/path traversal; pertimbangkan pembatasan request multipart sebelum parsing.
+3. Tambahkan kalkulator alokasi VLSM interaktif dan tes unit/integrasi.
+4. Lengkapi katalog lab Phase 4 (subnetting/VLSM, VLAN/STP, routing, layanan, Linux, Wireshark, panduan Nmap authorized) serta topology viewer React Flow sesuai acceptance criteria.
+5. Jalankan pemeriksaan backend dan frontend sekuensial; perbarui dokumentasi dan checkpoint setelah acceptance criteria Phase 4 terpenuhi.
+
+## Hasil tes sesi ini
+
+- Frontend `typecheck`: PASS.
+- Frontend `lint`: PASS.
+- Frontend Vitest: 4/4 PASS.
+- Frontend production build: PASS.
+- Backend Phase 4 pytest: BLOCKED — virtualenv meminta Python yang sudah tidak ada dan tidak ada Python terpasang yang terdaftar (`py -0p`).
+
+Ikuti batasan di `TASK_BACKLOG.md`: eksekusi sekuensial, server loopback, tanpa Docker Desktop, tanpa perubahan environment Windows global tanpa izin.

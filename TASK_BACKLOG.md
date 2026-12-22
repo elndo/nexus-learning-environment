@@ -50,12 +50,12 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [x] Checkpoint Git Phase 3
 
 ## Phase 4 — Virtual Lab Center
-- [ ] Implementasikan Lab catalog, detail view, topology viewer (React Flow), prerequisites, IP table, steps, expected output, troubleshooting, reset/cleanup, safety note
-- [ ] Seed lab awal (Subnetting/VLSM, VLAN/STP, Static/OSPF, DHCP/DNS/NAT MikroTik & Ubuntu, Linux SSH/firewall, Wireshark capture guide, Nmap authorized subnet guide)
-- [ ] Buat lab config templates & interactive IPv4/VLSM calculator
-- [ ] Implementasikan evidence upload aman (allowlist, magic bytes, size limit, UUID filename, canonical path boundary, download `attachment` + `nosniff`, CSRF)
-- [ ] Implementasikan lab completion checklist & assessment rubric
-- [ ] Uji keamanan upload & path traversal
+- [~] Implementasikan Lab catalog, detail view, topology viewer (React Flow), prerequisites, IP table, steps, expected output, troubleshooting, reset/cleanup, safety note — API catalog/detail dan UI detail sudah ada; topology viewer React Flow belum.
+- [ ] Seed lab awal (Subnetting/VLSM, VLAN/STP, Static/OSPF, DHCP/DNS/NAT MikroTik & Ubuntu, Linux SSH/firewall, Wireshark capture guide, Nmap authorized subnet guide) — seed saat ini belum mencakup seluruh daftar.
+- [~] Buat lab config templates & interactive IPv4/VLSM calculator — tiga template konfigurasi dan kalkulator CIDR tersedia; alokasi VLSM belum.
+- [~] Implementasikan evidence upload aman (allowlist, magic bytes, size limit, UUID filename, canonical path boundary, download `attachment` + `nosniff`, CSRF) — implementasi sudah ditambahkan, tetapi pengujian belum jalan.
+- [~] Implementasikan lab completion checklist & assessment rubric — API dan UI sudah ditambahkan, belum terverifikasi oleh backend tests.
+- [ ] Uji keamanan upload & path traversal (terblokir: Python 3.12 target `.venv` tidak tersedia; `py -0p` tidak menemukan interpreter).
 - [ ] Checkpoint Git Phase 4
 
 ## Phase 5 — Cybersecurity Center

@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ImageOff, ShieldAlert, Upload } from 'lucide-react';
+import { ArrowLeft, Calculator, Download, ImageOff, Save, ShieldAlert, Upload } from 'lucide-react';
 import { ConceptualDiagram } from '../components/diagrams/TopologySvg';
 import {
   Badge,
@@ -11,15 +11,222 @@ import {
   SectionHeader,
   StatusBadge,
 } from '../components/ui/Primitives';
+import { useAuth } from '../context/AuthContext';
 import { MOCK_LABS } from '../data/mockData';
+import { ApiError, apiDownload, apiRequest } from '../lib/api';
+import type { ContentStatus, DifficultyLevel } from '../types/nexus';
+
+interface ApiLab {
+  lab_code: string;
+  slug: string;
+  title: string;
+  domain: string;
+  level: DifficultyLevel;
+  estimated_minutes: number;
+  summary: string;
+  prerequisites: string[];
+  software_requirements: string[];
+  trust_boundary: string;
+  safety_note: string;
+  ip_table: { device: string; role: string; iface: string; ip: string; notes: string }[];
+  steps: { title: string; detail: string; command?: string; expected: string }[];
+  troubleshooting: string[];
+  reset_steps: string[];
+  checklist: string[];
+  rubric: { criterion: string; weightPercent: number; description: string }[];
+  screenshot_status: string;
+  status: ContentStatus;
+  template_files: string[];
+}
+
+interface LabAttemptState {
+  status: string;
+  safety_acknowledged: boolean;
+  checklist_state: Record<string, boolean>;
+  rubric_scores: Record<string, number>;
+  self_notes: string;
+  score_percent: number | null;
+  evidence: {
+    id: number;
+    original_filename: string;
+    size_bytes: number;
+    sha256_checksum: string;
+    caption: string;
+  }[];
+}
+
+interface SubnetResult {
+  network: string;
+  prefix_length: number;
+  netmask: string;
+  wildcard_mask: string;
+  broadcast: string;
+  first_usable: string;
+  last_usable: string;
+  total_addresses: number;
+  usable_hosts: number;
+}
 
 export function LabsPage() {
   const { slug } = useParams();
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
-  const [safetyAck, setSafetyAck] = useState(false);
+  const { user, backendOnline } = useAuth();
+  const [labs, setLabs] = useState<ApiLab[] | null>(null);
+  const [attempt, setAttempt] = useState<LabAttemptState>({
+    status: 'not_started',
+    safety_acknowledged: false,
+    checklist_state: {},
+    rubric_scores: {},
+    self_notes: '',
+    score_percent: null,
+    evidence: [],
+  });
+  const [statusMsg, setStatusMsg] = useState('');
+  const [errMsg, setErrMsg] = useState('');
+  const [caption, setCaption] = useState('');
+  const [uploading, setUploading] = useState(false);
+
+  // IPv4 Subnet Calculator
+  const [cidrInput, setCidrInput] = useState('10.10.20.0/26');
+  const [subnetRes, setSubnetRes] = useState<SubnetResult | null>(null);
+  const [subnetErr, setSubnetErr] = useState('');
+
+  useEffect(() => {
+    if (!backendOnline) return;
+    let active = true;
+    apiRequest<ApiLab[]>('/api/labs')
+      .then((rows) => {
+        if (active) setLabs(rows);
+      })
+      .catch(() => {
+        if (active) setLabs(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [backendOnline]);
+
+  useEffect(() => {
+    if (!slug || !user || !backendOnline) return;
+    let active = true;
+    apiRequest<LabAttemptState>(`/api/labs/${encodeURIComponent(slug)}/attempt`)
+      .then((data) => {
+        if (active) setAttempt(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [slug, user, backendOnline]);
+
+  const list: ApiLab[] =
+    labs ??
+    MOCK_LABS.map((l) => ({
+      lab_code: l.labCode,
+      slug: l.slug,
+      title: l.title,
+      domain: l.domain,
+      level: l.level,
+      estimated_minutes: l.estimatedMinutes,
+      summary: l.summary,
+      prerequisites: l.prerequisites,
+      software_requirements: l.softwareRequirements,
+      trust_boundary: l.trustBoundary,
+      safety_note: l.safetyNote,
+      ip_table: l.ipTable,
+      steps: l.steps,
+      troubleshooting: l.troubleshooting,
+      reset_steps: l.resetSteps,
+      checklist: l.checklist,
+      rubric: l.rubric,
+      screenshot_status: l.screenshotStatus,
+      status: l.status,
+      template_files: ['mikrotik-chr-lab-baseline.rsc', 'ubuntu-netplan-lab.yaml', 'sample-auth.log'],
+    }));
+
+  async function saveAttempt(markCompleted = false) {
+    if (!slug) return;
+    setErrMsg('');
+    setStatusMsg('');
+    if (!user || !backendOnline) {
+      setStatusMsg('Mode preview: login + backend aktif diperlukan untuk menyimpan ke DB.');
+      return;
+    }
+    try {
+      const updated = await apiRequest<LabAttemptState>(`/api/labs/${encodeURIComponent(slug)}/attempt`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          safety_acknowledged: attempt.safety_acknowledged,
+          checklist_state: attempt.checklist_state,
+          rubric_scores: attempt.rubric_scores,
+          self_notes: attempt.self_notes,
+          mark_completed: markCompleted,
+        }),
+      });
+      setAttempt(updated);
+      setStatusMsg(markCompleted ? 'Lab selesai dan skor rubric tersimpan.' : 'Progres lab tersimpan.');
+    } catch (err) {
+      setErrMsg(err instanceof ApiError ? err.message : 'Gagal menyimpan progres lab.');
+    }
+  }
+
+  async function handleEvidenceUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file || !slug) return;
+    setErrMsg('');
+    setStatusMsg('');
+    if (!user || !backendOnline) {
+      setErrMsg('Login + backend aktif diperlukan untuk mengunggah evidence.');
+      return;
+    }
+    setUploading(true);
+    try {
+      // Ensure safety acknowledgement is persisted before upload
+      await apiRequest(`/api/labs/${encodeURIComponent(slug)}/attempt`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          safety_acknowledged: attempt.safety_acknowledged,
+          checklist_state: attempt.checklist_state,
+          rubric_scores: attempt.rubric_scores,
+          self_notes: attempt.self_notes,
+          mark_completed: false,
+        }),
+      });
+      const form = new FormData();
+      form.append('file', file);
+      form.append('caption', caption);
+      await apiRequest(`/api/labs/${encodeURIComponent(slug)}/evidence`, {
+        method: 'POST',
+        body: form,
+      });
+      const refreshed = await apiRequest<LabAttemptState>(`/api/labs/${encodeURIComponent(slug)}/attempt`);
+      setAttempt(refreshed);
+      setCaption('');
+      setStatusMsg(`Evidence '${file.name}' berhasil diunggah dan diverifikasi SHA-256.`);
+    } catch (err) {
+      setErrMsg(err instanceof ApiError ? err.message : 'Upload evidence ditolak.');
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  }
+
+  async function handleCalcSubnet(e: React.FormEvent) {
+    e.preventDefault();
+    setSubnetErr('');
+    try {
+      const res = await apiRequest<SubnetResult>('/api/subnet/calculate', {
+        method: 'POST',
+        body: JSON.stringify({ cidr: cidrInput }),
+      });
+      setSubnetRes(res);
+    } catch (err) {
+      setSubnetRes(null);
+      setSubnetErr(err instanceof ApiError ? err.message : 'Backend diperlukan untuk kalkulator server-side.');
+    }
+  }
 
   if (slug) {
-    const lab = MOCK_LABS.find((l) => l.slug === slug) ?? MOCK_LABS[0];
+    const lab = list.find((l) => l.slug === slug) ?? list[0];
 
     return (
       <div>
@@ -27,25 +234,25 @@ export function LabsPage() {
           <ArrowLeft className="h-3.5 w-3.5" /> Semua Labs
         </Link>
         <SectionHeader
-          title={`${lab.labCode} — ${lab.title}`}
+          title={`${lab.lab_code} — ${lab.title}`}
           subtitle={lab.summary}
           action={<StatusBadge status={lab.status} />}
         />
 
-        <MockDataBanner note="Upload evidence dan penyimpanan checklist/rubric akan dihubungkan ke backend FastAPI aman pada Phase 4." />
+        {!labs && <MockDataBanner note="Backend offline — menampilkan data lab lokal sementara." />}
 
         <div className="mb-5 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-100">
           <div className="flex items-start gap-2.5">
             <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-300" aria-hidden="true" />
             <div>
               <div className="font-semibold">Safety &amp; Isolation Boundary</div>
-              <p className="mt-1 text-xs text-rose-100/90">{lab.trustBoundary}</p>
-              <p className="mt-1 text-xs text-rose-100/90">{lab.safetyNote}</p>
+              <p className="mt-1 text-xs text-rose-100/90">{lab.trust_boundary}</p>
+              <p className="mt-1 text-xs text-rose-100/90">{lab.safety_note}</p>
               <label className="mt-3 flex cursor-pointer items-center gap-2 text-xs">
                 <input
                   type="checkbox"
-                  checked={safetyAck}
-                  onChange={(e) => setSafetyAck(e.target.checked)}
+                  checked={attempt.safety_acknowledged}
+                  onChange={(e) => setAttempt((prev) => ({ ...prev, safety_acknowledged: e.target.checked }))}
                   className="h-4 w-4 rounded border-rose-400 bg-nexus-bg"
                 />
                 <span>Saya memahami batasan ruang lingkup dan hanya menjalankan lab pada jaringan lokal terisolasi.</span>
@@ -59,19 +266,33 @@ export function LabsPage() {
 
           <div className="grid gap-5 lg:grid-cols-2">
             <Card>
-              <h2 className="mb-2 text-base font-semibold">Prerequisites &amp; Software</h2>
+              <h2 className="mb-2 text-base font-semibold">Prerequisites &amp; Lab Files</h2>
               <ul className="list-disc space-y-1 pl-5 text-sm text-nexus-muted">
                 {lab.prerequisites.map((p) => <li key={p}>{p}</li>)}
               </ul>
               <div className="mt-3 flex flex-wrap gap-1.5">
-                {lab.softwareRequirements.map((s) => <Badge key={s} tone="accent">{s}</Badge>)}
+                {lab.software_requirements.map((s) => <Badge key={s} tone="accent">{s}</Badge>)}
+              </div>
+              <div className="mt-4 space-y-1.5 border-t border-nexus-border pt-3">
+                <div className="text-xs font-semibold text-nexus-muted">Download Config / Dataset Templates</div>
+                {lab.template_files.map((fname) => (
+                  <button
+                    key={fname}
+                    type="button"
+                    onClick={() => void apiDownload(`/api/lab-files/${encodeURIComponent(fname)}`, fname)}
+                    className="flex w-full items-center justify-between rounded-lg border border-nexus-border bg-nexus-bg/70 px-3 py-1.5 text-left text-xs text-sky-300 hover:border-sky-500/60"
+                  >
+                    <span className="font-mono">{fname}</span>
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                ))}
               </div>
             </Card>
 
             <Card className="flex flex-col items-center justify-center border-dashed text-center">
               <ImageOff className="h-8 w-8 text-nexus-muted" aria-hidden="true" />
               <div className="mt-2 text-sm font-medium text-nexus-text">Screenshot belum tersedia</div>
-              <p className="mt-1 text-xs text-nexus-muted">{lab.screenshotStatus}</p>
+              <p className="mt-1 text-xs text-nexus-muted">{lab.screenshot_status}</p>
             </Card>
           </div>
 
@@ -89,7 +310,7 @@ export function LabsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-nexus-border/60 text-nexus-muted">
-                  {lab.ipTable.map((row) => (
+                  {lab.ip_table.map((row) => (
                     <tr key={`${row.device}-${row.iface}`}>
                       <td className="py-2 pr-3 font-medium text-nexus-text">{row.device}</td>
                       <td className="py-2 pr-3">{row.role}</td>
@@ -110,14 +331,8 @@ export function LabsPage() {
                 <li key={step.title} className="rounded-lg border border-nexus-border bg-nexus-bg/70 p-4">
                   <div className="font-medium text-nexus-text">{i + 1}. {step.title}</div>
                   <p className="mt-1 text-sm text-nexus-muted">{step.detail}</p>
-                  {step.command && (
-                    <div className="mt-2.5">
-                      <CodeBlock title="Command" code={step.command} />
-                    </div>
-                  )}
-                  <div className="mt-2 text-xs text-emerald-300">
-                    <strong>Expected output:</strong> {step.expected}
-                  </div>
+                  {step.command && <div className="mt-2.5"><CodeBlock title="Command" code={step.command} /></div>}
+                  <div className="mt-2 text-xs text-emerald-300"><strong>Expected output:</strong> {step.expected}</div>
                 </li>
               ))}
             </ol>
@@ -125,32 +340,75 @@ export function LabsPage() {
 
           <div className="grid gap-5 lg:grid-cols-2">
             <Card>
-              <h2 className="mb-3 text-base font-semibold">Evidence Checklist</h2>
+              <h2 className="mb-3 text-base font-semibold">Evidence Checklist &amp; Upload</h2>
               <div className="space-y-2.5">
-                {lab.checklist.map((item) => {
-                  const key = `${lab.slug}-${item}`;
-                  return (
-                    <label key={key} className="flex cursor-pointer items-start gap-2.5 text-sm text-nexus-muted">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(checked[key])}
-                        onChange={(e) => setChecked((prev) => ({ ...prev, [key]: e.target.checked }))}
-                        className="mt-0.5 h-4 w-4 rounded border-nexus-border bg-nexus-bg"
-                      />
-                      <span>{item}</span>
-                    </label>
-                  );
-                })}
+                {lab.checklist.map((item) => (
+                  <label key={item} className="flex cursor-pointer items-start gap-2.5 text-sm text-nexus-muted">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(attempt.checklist_state[item])}
+                      onChange={(e) =>
+                        setAttempt((prev) => ({
+                          ...prev,
+                          checklist_state: { ...prev.checklist_state, [item]: e.target.checked },
+                        }))
+                      }
+                      className="mt-0.5 h-4 w-4 rounded border-nexus-border bg-nexus-bg"
+                    />
+                    <span>{item}</span>
+                  </label>
+                ))}
               </div>
-              <Button variant="secondary" disabled={!safetyAck} className="mt-4">
-                <Upload className="h-4 w-4" aria-hidden="true" />
-                Upload Evidence (Aktif di Phase 4)
-              </Button>
+
+              <div className="mt-4 space-y-2 border-t border-nexus-border pt-4">
+                <label htmlFor="evidence-caption" className="block text-xs text-nexus-muted">
+                  Keterangan evidence (maks. 5 MB: png/jpg/webp/pdf/txt/log/rsc/xml/pcap/pcapng)
+                </label>
+                <input
+                  id="evidence-caption"
+                  value={caption}
+                  onChange={(e) => setCaption(e.target.value)}
+                  placeholder="Contoh: Screenshot output ping 10.10.20.1"
+                  className="w-full rounded-lg border border-nexus-border bg-nexus-bg px-3 py-1.5 text-xs text-nexus-text"
+                />
+                <label
+                  className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium ${
+                    attempt.safety_acknowledged && !uploading
+                      ? 'border-sky-500/50 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25'
+                      : 'cursor-not-allowed border-nexus-border bg-nexus-elevated text-nexus-muted opacity-60'
+                  }`}
+                >
+                  <Upload className="h-4 w-4" aria-hidden="true" />
+                  <span>{uploading ? 'Mengunggah...' : 'Pilih & Upload Evidence'}</span>
+                  <input
+                    type="file"
+                    disabled={!attempt.safety_acknowledged || uploading}
+                    onChange={(e) => void handleEvidenceUpload(e)}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
+              {attempt.evidence.length > 0 && (
+                <ul className="mt-4 space-y-2">
+                  {attempt.evidence.map((ev) => (
+                    <li key={ev.id} className="flex items-center justify-between gap-2 rounded-lg border border-nexus-border bg-nexus-bg/60 p-2.5 text-xs">
+                      <div className="min-w-0">
+                        <div className="truncate font-medium text-nexus-text">{ev.original_filename}</div>
+                        <div className="truncate font-mono text-[10px] text-nexus-muted">SHA256: {ev.sha256_checksum.slice(0, 16)}...</div>
+                      </div>
+                      <Button variant="secondary" onClick={() => void apiDownload(`/api/evidence/${ev.id}/download`, ev.original_filename)}>
+                        <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </Card>
 
             <Card>
               <h2 className="mb-3 text-base font-semibold">Assessment Rubric</h2>
-              <div className="space-y-2.5">
+              <div className="space-y-3">
                 {lab.rubric.map((r) => (
                   <div key={r.criterion} className="rounded-lg border border-nexus-border bg-nexus-bg/70 p-3">
                     <div className="flex items-center justify-between text-sm font-medium text-nexus-text">
@@ -158,9 +416,38 @@ export function LabsPage() {
                       <Badge tone="accent">{r.weightPercent}%</Badge>
                     </div>
                     <p className="mt-1 text-xs text-nexus-muted">{r.description}</p>
+                    <label className="mt-2 flex items-center gap-2 text-xs text-nexus-muted">
+                      <span>Skor mandiri (0–100):</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={attempt.rubric_scores[r.criterion] ?? 0}
+                        onChange={(e) =>
+                          setAttempt((prev) => ({
+                            ...prev,
+                            rubric_scores: { ...prev.rubric_scores, [r.criterion]: Number(e.target.value) },
+                          }))
+                        }
+                        className="w-20 rounded border border-nexus-border bg-nexus-surface px-2 py-1 text-xs text-nexus-text"
+                      />
+                    </label>
                   </div>
                 ))}
               </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button variant="secondary" onClick={() => void saveAttempt(false)}>
+                  <Save className="h-4 w-4" aria-hidden="true" /> Simpan Progres
+                </Button>
+                <Button disabled={!attempt.safety_acknowledged} onClick={() => void saveAttempt(true)}>
+                  Selesaikan Lab
+                </Button>
+              </div>
+              {attempt.score_percent !== null && (
+                <p className="mt-2 text-xs text-sky-300">Skor rubric berbobot: {attempt.score_percent}%</p>
+              )}
+              {statusMsg && <p className="mt-2 text-xs text-emerald-300">{statusMsg}</p>}
+              {errMsg && <p className="mt-2 text-xs text-rose-300">{errMsg}</p>}
             </Card>
           </div>
         </div>
@@ -174,24 +461,68 @@ export function LabsPage() {
         title="Virtual Lab Center"
         subtitle="Praktikum terpandu untuk VMware, Ubuntu Server, MikroTik CHR, Packet Tracer, Wireshark, dan Nmap pada subnet terisolasi."
       />
-      <MockDataBanner />
+      {!labs && <MockDataBanner />}
+
+      <Card className="mb-6">
+        <div className="mb-3 flex items-center gap-2">
+          <Calculator className="h-4 w-4 text-sky-400" aria-hidden="true" />
+          <h2 className="text-base font-semibold">IPv4 Subnetting / CIDR Calculator</h2>
+        </div>
+        <form onSubmit={(e) => void handleCalcSubnet(e)} className="flex flex-col gap-2 sm:flex-row">
+          <label htmlFor="cidr-input" className="sr-only">Alamat IPv4 CIDR</label>
+          <input
+            id="cidr-input"
+            value={cidrInput}
+            onChange={(e) => setCidrInput(e.target.value)}
+            placeholder="10.10.20.0/26"
+            className="w-full max-w-xs rounded-lg border border-nexus-border bg-nexus-bg px-3 py-1.5 font-mono text-sm text-nexus-text"
+          />
+          <Button type="submit">Hitung</Button>
+        </form>
+        {subnetErr && <p className="mt-2 text-xs text-rose-300">{subnetErr}</p>}
+        {subnetRes && (
+          <div className="mt-3 grid gap-2 text-xs sm:grid-cols-3 lg:grid-cols-5">
+            <div className="rounded-lg border border-nexus-border bg-nexus-bg/70 p-2.5">
+              <div className="text-nexus-muted">Network</div>
+              <div className="font-mono text-sky-300">{subnetRes.network}/{subnetRes.prefix_length}</div>
+            </div>
+            <div className="rounded-lg border border-nexus-border bg-nexus-bg/70 p-2.5">
+              <div className="text-nexus-muted">Netmask</div>
+              <div className="font-mono text-nexus-text">{subnetRes.netmask}</div>
+            </div>
+            <div className="rounded-lg border border-nexus-border bg-nexus-bg/70 p-2.5">
+              <div className="text-nexus-muted">Usable Range</div>
+              <div className="font-mono text-nexus-text">{subnetRes.first_usable} - {subnetRes.last_usable}</div>
+            </div>
+            <div className="rounded-lg border border-nexus-border bg-nexus-bg/70 p-2.5">
+              <div className="text-nexus-muted">Broadcast</div>
+              <div className="font-mono text-nexus-text">{subnetRes.broadcast}</div>
+            </div>
+            <div className="rounded-lg border border-nexus-border bg-nexus-bg/70 p-2.5">
+              <div className="text-nexus-muted">Usable Hosts</div>
+              <div className="font-mono text-emerald-300">{subnetRes.usable_hosts}</div>
+            </div>
+          </div>
+        )}
+      </Card>
+
       <div className="grid gap-5 md:grid-cols-2">
-        {MOCK_LABS.map((lab) => (
+        {list.map((lab) => (
           <Card key={lab.slug} className="flex flex-col justify-between">
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Badge tone="accent">{lab.labCode}</Badge>
+                  <Badge tone="accent">{lab.lab_code}</Badge>
                   <Badge>{lab.level}</Badge>
                 </div>
                 <StatusBadge status={lab.status} />
               </div>
               <h2 className="text-lg font-semibold text-nexus-text">{lab.title}</h2>
               <p className="mt-1 text-sm text-nexus-muted">{lab.summary}</p>
-              <p className="mt-2 text-xs text-amber-200/80">Scope: {lab.trustBoundary}</p>
+              <p className="mt-2 text-xs text-amber-200/80">Scope: {lab.trust_boundary}</p>
             </div>
             <div className="mt-4 flex items-center justify-between">
-              <span className="text-xs text-nexus-muted">{lab.estimatedMinutes} menit</span>
+              <span className="text-xs text-nexus-muted">{lab.estimated_minutes} menit</span>
               <Link to={`/labs/${lab.slug}`} className="text-sm font-medium text-sky-400 hover:underline">
                 Buka lab →
               </Link>

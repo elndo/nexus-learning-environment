@@ -1,7 +1,7 @@
 # PROJECT STATUS — NEXUS
 
 **Terakhir diperbarui:** 2026-12-22  
-**Fase Aktif:** Phase 3 — Learning & Assessment Engine (Selesai, menuju Phase 4)
+**Fase Aktif:** Phase 4 — Virtual Lab Center (implementasi berjalan)
 
 ## Ringkasan Progres Fase
 
@@ -11,9 +11,7 @@
 | Phase 1 | Frontend Foundation | **DONE** | `8a53cbf` | React + TS + Vite + Tailwind dark-first UI, 13 modul/halaman berlabel mock, SVG konseptual, `typecheck`/`lint`/`vitest` (4/4)/`build` PASS (`dist 0.29 MB`). |
 | Phase 2 | Backend & Database | **DONE** | `18baeb4` | FastAPI, SQLAlchemy 2.x, SQLite FTS5, Alembic `b0b908598ce7`, Argon2 + cookie session + CSRF + RBAC, seed idempoten, frontend auth/API client. Pytest 4/4 & Vitest 4/4 PASS. |
 | Phase 3 | Learning & Assessment Engine | **DONE** | Commit Phase 3 | Progress/notes/bookmarks API, FTS5 global search UI, question bank, timed exam immutable snapshots, CCNA v1.1/v2.0 verified (Feb 2/3, 2027). Pytest 6/6 & Vitest 4/4 PASS. |
-| Phase 4 | Virtual Lab Center | PENDING | — | Berikutnya: lab files, config templates, VLSM calculator, evidence upload aman (magic bytes/UUID/boundary), checklist & rubric API. |
-| Phase 3 | Learning & Assessment Engine | PENDING | — | Konten orisinal, FTS5 search, progress/notes/bookmarks, question bank, timed exam snapshots. |
-| Phase 4 | Virtual Lab Center | PENDING | — | Catalog, React Flow topology, files, configs, evidence upload aman, checklist & rubric. |
+| Phase 4 | Virtual Lab Center | IN PROGRESS | — | Catalog, API attempt/checklist/rubric, evidence upload aman, subnet CIDR calculator, dan UI lab sudah dalam perubahan lokal. Tes backend terblokir karena Python/venv tidak tersedia; topology React Flow, katalog lab Phase 4 penuh, dan VLSM masih perlu dituntaskan. |
 | Phase 5 | Cybersecurity Center | PENDING | — | Blue Team, SOC, SIEM log triage, IR, MITRE ATT&CK, Web Security, isolated Red Team labs. |
 | Phase 6 | Career Simulation & Analytics | PENDING | — | NOC/NE/Infra/SOC tickets, SLA, skill matrix, content admin versioning, PCAP/Nmap XML parsers. |
 | Phase 7 | Integration, Offline & Final QA | PENDING | — | PWA, explicit offline packs, local HTTPS plan, backup/restore, security review, E2E QA. |
@@ -43,3 +41,5 @@
 - **Node.js v24 compatibility:** Perlu diverifikasi saat instalasi Vite/Vitest/Playwright di Phase 1.
 - **Ruang disk C: 123,1 GB kosong:** Jaga ukuran dependency, asset, dan backup agar tetap efisien.
 - **CCNA v1.1 → v2.0 (Februari 2027):** Wajib memverifikasi URL resmi Cisco sebelum mengaktifkan blueprint CCNA di Phase 3.
+- **Environment Python:** `apps/backend/.venv` menunjuk ke Python 3.12 yang sudah tidak ada; `py -0p` tidak menemukan Python terpasang. Pengujian backend Phase 4 belum dapat dijalankan.
+- **Phase 4:** perubahan masih lokal dan belum memiliki checkpoint; acceptance criteria belum terpenuhi.

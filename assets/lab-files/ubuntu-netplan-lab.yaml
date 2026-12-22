@@ -1,0 +1,16 @@
+# NEXUS Isolated Lab Netplan Template — Ubuntu Server
+# Place under /etc/netplan/60-nexus-lab.yaml ONLY on your isolated VMware Host-Only adapter.
+# Replace 'ens33' with your actual interface name from `ip link show`.
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    ens33:
+      dhcp4: false
+      addresses:
+        - 10.10.20.10/24
+      routes:
+        - to: default
+          via: 10.10.20.1
+      nameservers:
+        addresses: [1.1.1.1, 8.8.8.8]
