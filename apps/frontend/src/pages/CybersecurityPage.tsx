@@ -5,6 +5,7 @@ import { Badge, Button, Card, MockDataBanner, SectionHeader } from '../component
 import { parseAuthLog, type AuthLogEvent } from '../lib/authLog';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
+import { IncidentResponseWorkspace } from './IncidentResponseWorkspace';
 
 const SAMPLE_AUTH_LOG = [
   '# Synthetic auth.log; RFC 5737 TEST-NET-3 source is documentation-only.',
@@ -166,6 +167,7 @@ export function CybersecurityPage() {
           </div>
         </Card>
       </div>
+      <IncidentResponseWorkspace />
     </div>
   );
 }

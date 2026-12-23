@@ -92,3 +92,20 @@ Phase 5 remains IN PROGRESS. The initial UI review state was session-only; the S
 | Diff hygiene | `git diff --check` | Tidak ada whitespace error. Git memberi peringatan normal CRLF untuk file yang diedit. | PASS |
 
 Satu warning backend masih tersisa: Starlette `TestClient` memperingatkan integrasi `httpx` dan menyarankan `httpx2`; belum diubah karena perlu evaluasi kompatibilitas dependency. Vitest perlu dijalankan di luar sandbox pada environment ini karena akses bundler ke direktori induk ditolak sandbox.
+
+## Phase 5 — Incident Response workflow (2026-12-23)
+
+| Pemeriksaan | Perintah / Metode | Hasil Aktual | Status |
+| --- | --- | --- | --- |
+| Backend integration | `.venv\Scripts\python.exe -m pytest -v -p no:cacheprovider --basetemp=.incident-check\pytest-release` | 21/21 passed; tests mencakup 7 stage, checklist claim, invalid/backward/skip transitions, CSRF, cross-user incident dan lab evidence, timeline sort, assessment/report, serta reload app. | PASS |
+| Empty database migration | `NEXUS_DB_PATH=.incident-check\empty.db python -m alembic upgrade head` | Initial schema, SOC triage `c71a9d32e841`, dan incident workflow `43eace1a1f62` sukses. | PASS |
+| Alembic drift check | `python -m alembic check` | No new upgrade operations detected. | PASS |
+| Backend syntax | `python -m compileall -q app` | Tidak ada syntax error. | PASS |
+| Frontend checks | `npm run lint`, `npm run typecheck`, `npm run build` | Semua lulus; output bundle initial JS 329.05 kB (96.56 kB gzip), lazy Lab topology JS 256.14 kB (88.79 kB gzip). | PASS |
+| Frontend tests | `npm test` | Vitest 8/8; termasuk API-backed create/detail pada Incident Response workspace. | PASS |
+
+### Limitations
+
+- UI belum diverifikasi manual di browser desktop/mobile atau Playwright; automated interaction coverage saat ini menguji pembuatan incident dari triage dan render alert/evidence.
+- Satu Starlette `TestClient` deprecation warning terkait integrasi `httpx` tetap ada.
+- Stage transition dan action type merekam pernyataan analis; NEXUS tidak memverifikasi tindakan operasional secara independen.

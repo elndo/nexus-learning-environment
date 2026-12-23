@@ -12,7 +12,7 @@
 | Phase 2 | Backend & Database | **DONE** | `18baeb4` | FastAPI, SQLAlchemy 2.x, SQLite FTS5, Alembic `b0b908598ce7`, Argon2 + cookie session + CSRF + RBAC, seed idempoten, frontend auth/API client. Pytest 4/4 & Vitest 4/4 PASS. |
 | Phase 3 | Learning & Assessment Engine | **DONE** | Commit Phase 3 | Progress/notes/bookmarks API, FTS5 global search UI, question bank, timed exam immutable snapshots, CCNA v1.1/v2.0 verified (Feb 2/3, 2027). Pytest 6/6 & Vitest 4/4 PASS. |
 | Phase 4 | Virtual Lab Center | **DONE** | `7e61d53` | 10 lab; file per lab; React Flow schematic interaktif; CIDR/VLSM; checklist/rubric; evidence API. Backend 11/11, frontend Vitest 4/4, typecheck/lint/build PASS. |
-| Phase 5 | Cybersecurity Center | IN PROGRESS | `299b5c6` + SOC triage slice (working tree) | Dataset synthetic auth.log dan explainable alert API, MITRE T1110 sebagai kemungkinan, triage snapshot user-scoped dengan migration, CSRF, evidence, history, serta integrasi UI. IR/curriculum/security labs masih perlu dikembangkan. |
+| Phase 5 | Cybersecurity Center | IN PROGRESS | `f8113f6` SOC triage; `43eace1` incident response | SOC alert/triage persisten dan incident workflow tujuh tahap user-scoped, checklist/timeline/evidence/notes, rubric, laporan, dan UI API-connected. Kurikulum OWASP/WSTG, impor log, dan kelengkapan security labs masih terbuka. |
 | Phase 6 | Career Simulation & Analytics | PENDING | — | NOC/NE/Infra/SOC tickets, SLA, skill matrix, content admin versioning, PCAP/Nmap XML parsers. |
 | Phase 7 | Integration, Offline & Final QA | PENDING | — | PWA, explicit offline packs, local HTTPS plan, backup/restore, security review, E2E QA. |
 
@@ -47,3 +47,4 @@
 - **Dependency audit:** npm melaporkan 10 vulnerabilities (4 moderate, 3 high, 3 critical); audit/remediasi tetap dijadwalkan Phase 7.
 - **Starlette:** satu deprecation warning masih muncul dari `TestClient` dan dependency `httpx`; tidak menggagalkan tes.
 - **Phase 5 SOC slice (2026-12-23):** backend 14/14 dan frontend Vitest 7/7; migration `c71a9d32e841` diuji dari DB kosong. Frontend lint/typecheck/build lulus. Penyimpanan membutuhkan login dan backend aktif; dataset preview lokal tetap tersedia offline.
+- **Phase 5 Incident Response (2026-12-23):** revision `43eace1a1f62` menambahkan incident, status history, checklist, timeline, evidence, notes, assessment, dan report. Backend 21/21, frontend Vitest 8/8, migration kosong + Alembic check, lint/typecheck/build lulus. UI belum diuji manual/Playwright.

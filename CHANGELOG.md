@@ -2,6 +2,20 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.5.2] - 2026-12-23 (Phase 5 — Incident Response workflow)
+### Added
+- Additive Alembic revision `43eace1a1f62` creates incidents, transition history, stage checklist, timeline, evidence, analyst notes, rubric assessments, and report snapshots.
+- User-scoped API creates incidents from owned saved SOC triage, snapshots source alert/evidence, records seven-stage forward/skip/exception transitions, owner-scoped evidence links, rubric, close state, and versioned JSON report export.
+- Incident dashboard/detail workspace uses API persistence for alert, severity/priority, stage progress, checklist claims, timeline, evidence, notes/findings, transitions, assessment, and report.
+- Explicit analyst execution labels distinguish performed, simulated, recommended, and not applicable. Report states NEXUS does not independently verify operational execution.
+- Backend integration tests for CSRF, isolation, data across restart, checklist/stage validation, evidence, timeline order, and report; frontend interaction test for incident creation from saved triage.
+
+### Verified
+- Backend 21/21; frontend Vitest 8/8; lint/typecheck/build; migration from empty DB; `alembic check` without drift.
+
+### Remaining
+- Phase 5 OWASP/WSTG curriculum, safe log import, full security labs, and manual responsive/browser QA remain open; Phase 6/7 not started.
+
 ## [0.5.1] - 2026-12-23 (Phase 5 — Persisted SOC triage)
 ### Added
 - Local synthetic dataset and auth-log timeline API with searchable event kinds and explainable SSH authentication burst severity.

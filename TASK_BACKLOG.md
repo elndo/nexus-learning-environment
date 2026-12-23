@@ -63,10 +63,12 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [x] Buat Blue Team auth-log triage workspace: parser backend dan UI, event timeline, search/type filters, synthetic dataset lokal, defensive scope acknowledgment.
 - [x] Buat explainable alert severity untuk burst SSH auth failure, dukung evidence event dan kandidat ATT&CK T1110 ber-confidence possible beserta versi/referensi.
 - [x] Persist triage snapshot, assessment, notes, evidence, audit event dan riwayat user-scoped dengan CSRF dan migration additive `c71a9d32e841`.
-- [x] Integrasikan UI save/reopen history dan keadaan offline/login; backend 13/13, frontend 7/7.
+- [x] Integrasikan UI save/reopen history dan keadaan offline/login; SOC milestone backend 14/14, frontend 7/7.
 - [ ] Implementasikan kurikulum Cybersecurity: fundamentals, network security, Blue Team/SOC, SIEM, IR (NIST SP 800-61r3), MITRE ATT&CK mapping, vuln mgmt, OWASP Top 10 / WSTG, controlled Red Team exercises
-- [ ] Implementasikan incident workflow end-to-end (Detection, Triage, Investigation, Containment, Eradication, Recovery, Lessons Learned), dashboard, checklist, timeline, report dan rubric.
-- [ ] Implementasikan SOC import log lokal yang divalidasi, filter/grouping lanjutan, assessment detail dan export laporan insiden.
+- [x] Implementasikan incident workflow persisted/user-scoped (Detection, Triage, Investigation, Containment, Eradication, Recovery, Lessons Learned), dashboard, checklist, timeline, report dan rubric; tests backend 21/21, UI/API interaction Vitest lulus.
+- [x] Hubungkan incident ke saved SOC triage/alert/evidence; enforce CSRF, owner isolation, valid forward transitions, checklist claims, skip/exception reason, dan explicit performed/simulated/recommended labels.
+- [x] Uji persistence lintas restart app, incident evidence owner checks, rubric/report generation, serta migration additive dari DB kosong (`43eace1a1f62`).
+- [ ] Implementasikan SOC import log lokal yang divalidasi dan filter/grouping lanjutan; incident report export JSON tersedia pada milestone ini.
 - [ ] Pastikan setiap lab keamanan memiliki scope boundary & safety attestation eksplisit
 - [ ] Uji unit/integration & verifikasi boundary keselamatan
 - [ ] Checkpoint Git Phase 5
