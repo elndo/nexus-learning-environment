@@ -104,3 +104,15 @@ Semua perubahan signifikan per fase dicatat di file ini.
 
 ### Remaining
 - OWASP/WSTG curriculum and completed Security Lab integration/QA remain open.
+
+## [0.5.4] - 2026-12-23 (Phase 5 — OWASP/WSTG Curriculum)
+### Added
+- Ten original OWASP Top 10:2025 learning lessons and an OWASP WSTG v4.2 checklist lesson seeded idempotently into the existing Cybersecurity course.
+- Lessons are searchable/readable via catalog APIs, linked via the existing cybersecurity learning paths, and use existing user-scoped progress; formative knowledge checks/rubrics and official source/version metadata included.
+- Source registries and verification date documented under `docs/security/`.
+
+### Verified
+- Backend 34/34, frontend 9/9, typecheck/lint/build, and curriculum-specific search/progress/idempotence tests passed.
+
+### Remaining
+- Security lab component coverage, assessment persistence and Skill Matrix integration remain open.

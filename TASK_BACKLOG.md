@@ -93,3 +93,7 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [ ] Lakukan Security Review Report, Accessibility & Responsive check, dan Playwright E2E (sekuensial)
 - [ ] Perbarui seluruh dokumentasi rilis & panduan akses laptop/mobile
 - [ ] Final Git checkpoint Phase 7
+
+- [x] Add OWASP Top 10:2025 and WSTG v4.2 source-verified lessons to searchable catalog, learning path, progress, and formative checks.
+- [x] Verify idempotent seed, lesson detail, FTS search, source/version metadata, and learner progress persistence.
+- [ ] Complete Security Lab mandatory content and integrate evidence/verified assessment with Skill Matrix.

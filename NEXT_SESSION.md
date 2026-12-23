@@ -1,23 +1,20 @@
 ﻿# NEXT SESSION — NEXUS
 
-**Checkpoint:** Safe Log Import milestone is implemented; pending Git checkpoint at session handoff. Migration `39d6d866c350` follows incident response `43eace1a1f62` and SOC triage `c71a9d32e841`.
+**Current checkpoint:** OWASP/WSTG curriculum code and docs are implemented and tested; Git checkpoint pending. Safe Log Import checkpoint: `0c1e94f`. Incident Response: `808c5ee`; SOC: `f8113f6`.
 
-## Completed in current milestone
-- Import supports RFC3164-style Linux auth.log/syslog and NEXUS JSONL only. See `docs/security/LOG_IMPORT_FORMAT_SUPPORT.md`.
-- Preview, safe internal storage, owner-scoped history/detail/export, triage integration and UI workflow are implemented.
-- Backend 32/32; frontend Vitest 9/9; frontend lint/typecheck/build pass; empty DB migration and Alembic drift check pass.
+## Completed Phase 5 milestones
+1. Safe Log Import: formats and limits documented at `docs/security/LOG_IMPORT_FORMAT_SUPPORT.md`; backend 32/32, frontend 9/9, empty DB migration verified at `39d6d866c350`.
+2. OWASP/WSTG: 10 OWASP Top 10:2025 lessons plus WSTG v4.2 checklist; official version/date registries in `docs/security/`; searchable catalog/learning path and user progress. Full backend 34/34; frontend 9/9; lint/typecheck/build pass.
 
-## Next milestone: OWASP/WSTG curriculum
-- Official source check on 2026-12-23: OWASP Top 10 2025 is the latest release. WSTG v4.2 is the latest stable release; v5.0 is still in development. Use versioned sources and preserve attribution.
-- Create curriculum content integrated with searchable/readable/completable existing lesson and learning-path APIs, not disconnected static UI. Cover all 10 Top 10 2025 categories, with overview/objectives/prereqs/concepts/attack surface/risk/safe local demo/detection/mitigation/checklist/knowledge check/assessment/reference.
-- Map WSTG v4.2 official categories and test IDs to Top 10 categories. State authorized local scope and test boundaries. Build backend and frontend coverage before moving to security labs.
-- No destructive database operations. Prefer idempotent additive seed/content updates and test progress persistence/assessment linkage.
+## Next milestone: Security Labs and Integration QA
+- Audit current Lab seed/model/API, question bank/exam engine, evidence and Skill/Assessment APIs.
+- Ensure each existing relevant lab (Blue Team, network security, web application security, vulnerability management) contains all mandatory fields: ID/title, objectives, prerequisites, difficulty/duration, authorized scope, environment/topology/config, instructions, expected output, hints/troubleshooting, evidence requirements, verification, cleanup, assessment rubric, references.
+- Add missing lab lesson content and tests. Retain local-only targets and do not add arbitrary shell execution/scanning.
+- Connect lab attempts/evidence and valid rubric assessments to persistent user progress and Skill Matrix without granting skill from opening/completion checkboxes alone. Build a scored, auditable assessment path if existing APIs do not cover it.
+- Verify dashboard/catalog, API isolation, SOC import-to-triage, incident evidence/report, OWASP lessons, lab completion and assessment. Then perform dependency/security review and update docs/checkpoint.
 
-## After curriculum
-- Inspect lab schema, seed and APIs; close every mandatory field per requested security lab, add assessment/evidence verification integration and local-only scope. Test all; then perform final Phase 5 security/dependency audit and update docs.
-
-## Known issues
-- Existing Starlette `TestClient` deprecation warning recommends `httpx2`; assess compatibility without breaking FastAPI/Starlette constraints.
-- `npm audit` previously/currently reports 10 vulnerabilities (4 moderate, 3 high, 3 critical); remediation needs major-version compatibility analysis; do not use `npm audit fix --force` blindly.
-- Default developer SQLite DB is behind migration head. It was intentionally not upgraded; throwaway empty DB verified the full chain.
-- Browser manual/Playwright responsive review and backend lint/typecheck tools remain outstanding.
+## Known limits/issues
+- npm audit last reported 10 findings: 4 moderate, 3 high, 3 critical. Analyze majors and dependency paths before fixes; no blind `--force`.
+- Starlette TestClient emits a deprecation warning recommending `httpx2`; compatibility unassessed.
+- Default development SQLite DB is behind Alembic head; it was not modified. Empty disposable DB validated migration chain.
+- UI manual/Playwright responsive review and backend lint/typecheck tooling are still outstanding.

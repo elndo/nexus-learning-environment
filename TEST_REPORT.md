@@ -120,3 +120,15 @@ Satu warning backend masih tersisa: Starlette `TestClient` memperingatkan integr
 | Python syntax | `compileall -q app` passed. | PASS |
 
 One existing Starlette/httpx deprecation warning remains. Supported formats, bounds, timestamp assumptions, and unsupported inputs are documented in `docs/security/LOG_IMPORT_FORMAT_SUPPORT.md`.
+
+## Phase 5 — OWASP/WSTG Curriculum (2026-12-23)
+
+| Check | Result | Status |
+| --- | --- | --- |
+| Official source/version review | Top 10:2025 and WSTG v4.2 stable confirmed; WSTG 5.0 remains development. | PASS |
+| Curriculum API and seed | 10 Top 10 lessons + WSTG checklist are idempotently seeded into the existing Cybersecurity course; detail, source metadata, FTS search and learning-path course linkage verified. | PASS |
+| Progress and formative assessment | Authenticated learner completion persists through existing user-scoped learning API. Lessons provide knowledge checks and explicit formative rubrics. | PASS |
+| Backend | Full Pytest 34/34 passed; focused curriculum tests 2/2; compileall passed. | PASS |
+| Frontend | Vitest 9/9, typecheck, lint, production build passed. | PASS |
+
+Phase 5 remains open: security lab completeness/evidence workflow and assessment-to-Skill-Matrix integration have not yet been verified.

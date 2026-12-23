@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import REPO_ROOT
 from app.db.fts import rebuild_fts_index
+from app.security_curriculum import TOP10, make_top10_lesson, make_wstg_lesson
 from app.db.models import (
     CareerTicket,
     CertificationBlueprint,
@@ -526,6 +527,38 @@ def seed_all(db: Session) -> dict[str, int]:
                     sort_order=idx,
                 )
             )
+    db.commit()
+
+    # OWASP curriculum is stored in the existing searchable, progress-enabled lesson catalog.
+    # Idempotent inserts preserve learner progress and any locally edited lesson.
+    ow_module = db.query(Module).filter(Module.course_id == course_objs["cybersecurity-foundations"].id, Module.slug == "mod-owasp-web").first()
+    if ow_module is None:
+        ow_module = Module(course_id=course_objs["cybersecurity-foundations"].id, slug="mod-owasp-web", title="OWASP Top 10 & WSTG", summary="Web risk awareness and authorized local testing.", sort_order=1)
+        db.add(ow_module)
+        db.commit()
+        db.refresh(ow_module)
+    curriculum = [make_top10_lesson(*item) for item in TOP10] + [make_wstg_lesson()]
+    for order, item in enumerate(curriculum):
+        if db.query(Lesson).filter(Lesson.slug == item["slug"]).first():
+            continue
+        db.add(Lesson(
+            module_id=ow_module.id,
+            slug=item["slug"],
+            title=item["title"],
+            summary=item["summary"],
+            domain="Cybersecurity",
+            level="Intermediate",
+            estimated_minutes=20,
+            prerequisites_json=json.dumps(item["prerequisites"], ensure_ascii=False),
+            objectives_json=json.dumps(item["objectives"], ensure_ascii=False),
+            sections_json=json.dumps(item["sections"], ensure_ascii=False),
+            practice_prompt=item["practice_prompt"],
+            knowledge_check_json=json.dumps(item["knowledge_check"], ensure_ascii=False),
+            references_json=json.dumps(item["references"], ensure_ascii=False),
+            status="verified",
+            version="2025-v1",
+            sort_order=order,
+        ))
     db.commit()
 
     # Question Bank & Original Practice Questions
