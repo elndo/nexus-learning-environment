@@ -74,6 +74,7 @@ class Settings:
         if o.strip()
     )
     max_upload_bytes: int = int(os.getenv("NEXUS_MAX_UPLOAD_BYTES", str(5 * 1024 * 1024)))
+    max_security_log_bytes: int = int(os.getenv("NEXUS_MAX_SECURITY_LOG_BYTES", str(2 * 1024 * 1024)))
     rate_limit_auth_per_min: int = int(os.getenv("NEXUS_RATE_LIMIT_AUTH", "20"))
     rate_limit_api_per_min: int = int(os.getenv("NEXUS_RATE_LIMIT_API", "180"))
 
@@ -124,6 +125,7 @@ def get_settings() -> Settings:
             if o.strip()
         ),
         max_upload_bytes=int(os.getenv("NEXUS_MAX_UPLOAD_BYTES", str(5 * 1024 * 1024))),
+        max_security_log_bytes=int(os.getenv("NEXUS_MAX_SECURITY_LOG_BYTES", str(2 * 1024 * 1024))),
         rate_limit_auth_per_min=int(os.getenv("NEXUS_RATE_LIMIT_AUTH", "20")),
         rate_limit_api_per_min=int(os.getenv("NEXUS_RATE_LIMIT_API", "180")),
     )

@@ -1,4 +1,4 @@
-export type AuthEventKind = 'failed' | 'accepted' | 'other';
+export type AuthEventKind = 'failed' | 'accepted' | 'other' | 'unparsed';
 
 export interface AuthLogEvent {
   id: number;

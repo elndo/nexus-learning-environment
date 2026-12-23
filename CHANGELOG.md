@@ -91,3 +91,16 @@ Semua perubahan signifikan per fase dicatat di file ini.
 - `references/source-registry.csv` dan `references/licenses/README.md`.
 - Skrip pemeriksaan environment `scripts/check-env.ps1`.
 - File pelacakan proyek: `README.md`, `PROJECT_STATUS.md`, `TASK_BACKLOG.md`, `CHANGELOG.md`, `NEXT_SESSION.md`, `TEST_REPORT.md`.
+
+## [0.5.3] - 2026-12-23 (Phase 5 — Safe Log Import)
+### Added
+- User-scoped bounded log preview/import/history/detail/export for RFC3164-style auth/syslog and NEXUS JSONL, with safe UUID storage and checksum validation.
+- Imported datasets feed the existing persistent SOC triage flow; upload UI previews and reopens backend datasets.
+- Additive migration `39d6d866c350`.
+- Parser, API security, persistence, migration and frontend workflow coverage.
+
+### Verified
+- Backend 32/32, frontend Vitest 9/9, lint/typecheck/build, empty-database migration and Alembic drift check passed.
+
+### Remaining
+- OWASP/WSTG curriculum and completed Security Lab integration/QA remain open.

@@ -4,7 +4,7 @@ import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { Badge, Button, Card, MockDataBanner, SectionHeader } from '../components/ui/Primitives';
 import { parseAuthLog, type AuthLogEvent } from '../lib/authLog';
 import { useAuth } from '../context/AuthContext';
-import { apiRequest } from '../lib/api';
+import { apiDownload, apiRequest } from '../lib/api';
 import { IncidentResponseWorkspace } from './IncidentResponseWorkspace';
 
 const SAMPLE_AUTH_LOG = [
@@ -25,8 +25,17 @@ const MITRE_ITEMS = [
   { id: 'T1078', tactic: 'Defense Evasion / Persistence', name: 'Valid Accounts', coverage: 'Auth log triage & least privilege' },
 ];
 
+const SYNTHETIC_DATASET = 'auth-ssh-bruteforce-v1';
+type ImportedDataset = { id: number; dataset_code: string; original_filename: string; source_format: string; size_bytes: number; line_count: number; event_count: number; unparsed_count: number; created_at: string };
+type ImportPreview = { source_format: string; original_filename: string; size_bytes: number; line_count: number; event_count: number; unparsed_count: number; summary: Record<string, number>; alerts: Array<{ alert_id: string; title: string; severity: string; reasoning: string; mitre_candidates: Array<{ technique_id: string; name: string; confidence: string; reference_url: string; source_version: string; source_last_modified: string }> }>; events: Array<{ event_id: string; timestamp: string | null; host: string | null; pid: string | null; kind: string; username: string | null; source_ip: string | null; source_port: string | null; message: string; raw: string }>; preview_event_limit: number; is_truncated: boolean; supported_formats: string[] };
+
 export function CybersecurityPage() {
   const { user, backendOnline } = useAuth();
+  const [datasetCode, setDatasetCode] = useState(SYNTHETIC_DATASET);
+  const [importedDatasets, setImportedDatasets] = useState<ImportedDataset[]>([]);
+  const [uploadFile, setUploadFile] = useState<File | null>(null);
+  const [importPreview, setImportPreview] = useState<ImportPreview | null>(null);
+  const [importBusy, setImportBusy] = useState(false);
   const [query, setQuery] = useState('');
   const [kindFilter, setKindFilter] = useState('all');
   const [scopeAcknowledged, setScopeAcknowledged] = useState(false);
@@ -43,18 +52,39 @@ export function CybersecurityPage() {
   const [success, setSuccess] = useState('');
 
   useEffect(() => {
+    if (!backendOnline || !user) return;
+    void apiRequest<ImportedDataset[]>('/api/security/imports').then(setImportedDatasets).catch(() => setError('Riwayat dataset impor gagal dimuat.'));
+  }, [backendOnline, user]);
+
+  useEffect(() => {
+    if (user) return;
+    setImportedDatasets([]);
+    setImportPreview(null);
+    setUploadFile(null);
+    if (datasetCode !== SYNTHETIC_DATASET) {
+      setDatasetCode(SYNTHETIC_DATASET);
+      setEvents(parseAuthLog(SAMPLE_AUTH_LOG));
+      setAlerts([]);
+      setSelectedAlert('');
+    }
+  }, [user, datasetCode]);
+
+  useEffect(() => {
     if (!backendOnline) return;
+    const imported = importedDatasets.find((dataset) => dataset.dataset_code === datasetCode);
+    if (datasetCode !== SYNTHETIC_DATASET && !imported) return;
     let active = true;
-    void apiRequest<{ events: Array<{ event_id: string; timestamp: string | null; host: string | null; pid: string | null; kind: string; username: string | null; source_ip: string | null; source_port: string | null; message: string; raw: string }>; alerts: typeof alerts }>('/api/security/datasets/auth-ssh-bruteforce-v1')
+    const datasetPath = imported ? `/api/security/imports/${imported.id}` : `/api/security/datasets/${SYNTHETIC_DATASET}`;
+    void apiRequest<{ events: ImportPreview['events']; alerts: typeof alerts }>(datasetPath)
       .then((data) => {
         if (!active) return;
-        setEvents(data.events.map((event, index) => ({ id: index, timestamp: event.timestamp ?? '', host: event.host ?? '', pid: event.pid ?? '', kind: event.kind === 'auth_failure' ? 'failed' : event.kind === 'accepted_login' ? 'accepted' : 'other', username: event.username, sourceIp: event.source_ip, sourcePort: event.source_port, message: event.message, raw: event.raw })));
+        setEvents(data.events.map((event, index) => ({ id: index, timestamp: event.timestamp ?? '', host: event.host ?? '', pid: event.pid ?? '', kind: event.kind === 'auth_failure' ? 'failed' : event.kind === 'accepted_login' ? 'accepted' : event.kind === 'unparsed' ? 'unparsed' : 'other', username: event.username, sourceIp: event.source_ip, sourcePort: event.source_port, message: event.message, raw: event.raw })));
         setAlerts(data.alerts);
         setSelectedAlert(data.alerts[0]?.alert_id ?? '');
       })
       .catch(() => { if (active) setError('Dataset backend tidak dapat dimuat; menampilkan preview lokal.'); });
     return () => { active = false; };
-  }, [backendOnline]);
+  }, [backendOnline, datasetCode, importedDatasets]);
 
   useEffect(() => {
     if (!backendOnline || !user) return;
@@ -65,11 +95,35 @@ export function CybersecurityPage() {
     if (!user || !backendOnline || !scopeAcknowledged || !selectedAlert) return;
     setBusy(true); setError(''); setSuccess('');
     try {
-      await apiRequest('/api/security/triages', { method: 'POST', body: JSON.stringify({ dataset_code: 'auth-ssh-bruteforce-v1', alert_id: selectedAlert, scope_acknowledged: true, analyst_assessment: assessment, mitre_assessment: mitreAssessment, analyst_notes: notes }) });
+      await apiRequest('/api/security/triages', { method: 'POST', body: JSON.stringify({ dataset_code: datasetCode, alert_id: selectedAlert, scope_acknowledged: true, analyst_assessment: assessment, mitre_assessment: mitreAssessment, analyst_notes: notes }) });
       setHistory(await apiRequest<typeof history>('/api/security/triages'));
       setSuccess('Hasil triase tersimpan dan dapat dibuka kembali dari riwayat akun ini.');
     } catch (err) { setError(err instanceof Error ? err.message : 'Triase gagal disimpan.'); }
     finally { setBusy(false); }
+  };
+
+  const previewLog = async () => {
+    if (!uploadFile || !user || !backendOnline) return;
+    setImportBusy(true); setError(''); setSuccess(''); setImportPreview(null);
+    try {
+      const form = new FormData(); form.append('file', uploadFile);
+      setImportPreview(await apiRequest<ImportPreview>('/api/security/imports/preview', { method: 'POST', body: form }));
+    } catch (err) { setError(err instanceof Error ? err.message : 'Preview log gagal diproses.'); }
+    finally { setImportBusy(false); }
+  };
+
+  const persistLog = async () => {
+    if (!uploadFile || !importPreview || !user || !backendOnline) return;
+    setImportBusy(true); setError(''); setSuccess('');
+    try {
+      const form = new FormData(); form.append('file', uploadFile);
+      const saved = await apiRequest<ImportedDataset & { alerts: unknown[] }>('/api/security/imports', { method: 'POST', body: form });
+      setImportedDatasets(await apiRequest<ImportedDataset[]>('/api/security/imports'));
+      setDatasetCode(saved.dataset_code);
+      setUploadFile(null); setImportPreview(null);
+      setSuccess(`Dataset ${saved.dataset_code} tersimpan; pilih alert untuk memulai triage.`);
+    } catch (err) { setError(err instanceof Error ? err.message : 'Import dataset gagal disimpan.'); }
+    finally { setImportBusy(false); }
   };
 
   const openTriage = async (id: number) => {
@@ -96,7 +150,7 @@ export function CybersecurityPage() {
         subtitle="Fondasi seimbang Blue Team/SOC/IR, Web Security (OWASP), dan latihan Red Team terkendali hanya di lab terisolasi."
       />
 
-      <MockDataBanner note="Dataset auth.log sintetis lokal; tidak ada koneksi atau telemetri eksternal." />
+      <MockDataBanner note={datasetCode === SYNTHETIC_DATASET ? 'Dataset auth.log sintetis lokal; tidak ada koneksi atau telemetri eksternal.' : 'Dataset log impor hanya diproses dan disimpan pada backend lokal NEXUS.'} />
 
       <div className="mb-5 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-100">
         <div className="flex items-start gap-2.5">
@@ -107,11 +161,25 @@ export function CybersecurityPage() {
         </div>
       </div>
 
+      <Card className="mb-5">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-base font-semibold">Local Security Log Datasets</h2><p className="mt-1 text-xs text-nexus-muted">Supported: Linux auth.log / RFC3164-style syslog and NEXUS JSONL. UTF-8 only; maximum 2 MiB and 10,000 lines. Uploads are parsed as data and never executed.</p></div><Badge tone="accent">User scoped</Badge></div>
+        <div className="mt-3 grid gap-3 md:grid-cols-[minmax(0,1fr)_auto_auto]">
+          <label className="text-xs text-nexus-muted">Choose local log file<input aria-label="Security log file" type="file" accept=".log,.txt,.jsonl,.ndjson" disabled={!user || !backendOnline || importBusy} onChange={(event) => { setUploadFile(event.target.files?.[0] ?? null); setImportPreview(null); }} className="mt-1 block w-full rounded border border-nexus-border bg-nexus-bg p-2 text-xs text-nexus-text" /></label>
+          <Button className="self-end" variant="secondary" disabled={!uploadFile || importBusy || !user || !backendOnline} onClick={() => void previewLog()}>{importBusy ? 'Processing…' : 'Preview parse'}</Button>
+          <Button className="self-end" disabled={!importPreview || importBusy || !user || !backendOnline} onClick={() => void persistLog()}>Import dataset</Button>
+        </div>
+        {importPreview && <div className="mt-3 rounded-lg border border-sky-500/30 bg-sky-500/5 p-3"><h3 className="text-sm font-semibold">Preview: {importPreview.original_filename} · {importPreview.source_format}</h3><p className="mt-1 text-xs text-nexus-muted">{importPreview.event_count} events · {importPreview.unparsed_count} unparsed · {importPreview.line_count} lines · {importPreview.size_bytes} bytes · SHA-256 calculated by backend</p><div className="mt-2 flex flex-wrap gap-2">{Object.entries(importPreview.summary).map(([kind, count]) => <Badge key={kind}>{kind}: {count}</Badge>)}</div>{importPreview.is_truncated && <p className="mt-2 text-xs text-amber-300">Preview menampilkan {importPreview.preview_event_limit} dari seluruh event. Dataset detail menampilkan seluruh event setelah import.</p>}{importPreview.unparsed_count > 0 && <p className="mt-2 text-xs text-amber-300">Sebagian baris tidak cocok dengan format yang didukung; record tersebut tidak dibuang dan ditandai unparsed.</p>}<div className="mt-3 max-h-48 overflow-auto rounded border border-nexus-border"><table className="w-full text-left text-xs"><thead><tr className="text-nexus-muted"><th className="p-2">Timestamp</th><th>Kind</th><th>Event</th></tr></thead><tbody>{importPreview.events.slice(0, 10).map((event) => <tr key={event.event_id} className="border-t border-nexus-border/60"><td className="p-2 font-mono">{event.timestamp ?? 'unparsed'}</td><td>{event.kind}</td><td className="pr-2">{event.message}</td></tr>)}</tbody></table></div></div>}
+        <div className="mt-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+          <label className="text-xs text-nexus-muted">Active dataset<select aria-label="Active security dataset" value={datasetCode} onChange={(event) => setDatasetCode(event.target.value)} className="mt-1 w-full rounded border border-nexus-border bg-nexus-bg p-2 text-nexus-text"><option value={SYNTHETIC_DATASET}>Built-in synthetic auth.log</option>{importedDatasets.map((dataset) => <option key={dataset.id} value={dataset.dataset_code}>{dataset.original_filename} · {dataset.source_format} · {dataset.event_count} events</option>)}</select></label>
+          <div><h3 className="text-xs font-semibold text-nexus-muted">Import history</h3>{importedDatasets.length ? <ul className="mt-1 flex flex-wrap gap-2">{importedDatasets.map((dataset) => <li key={dataset.id} className="flex items-center gap-1 rounded border border-nexus-border px-2 py-1 text-xs"><button className="text-sky-300 hover:underline" onClick={() => setDatasetCode(dataset.dataset_code)}>{dataset.original_filename} · {dataset.event_count} rows · {new Date(dataset.created_at).toLocaleString()}</button><button aria-label={`Export ${dataset.original_filename}`} className="ml-1 text-nexus-muted hover:text-nexus-text" onClick={() => void apiDownload(`/api/security/imports/${dataset.id}/export`, `nexus-log-dataset-${dataset.id}.json`).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Export gagal.'))}>Export</button></li>)}</ul> : <p className="mt-1 text-xs text-nexus-muted">Belum ada dataset impor tersimpan.</p>}</div>
+        </div>
+      </Card>
+
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-base font-semibold">Blue Team: Auth Log Triage Workspace</h2>
-            <Badge tone="accent">Dataset lokal sintetis</Badge>
+            <Badge tone="accent">{datasetCode === SYNTHETIC_DATASET ? 'Dataset lokal sintetis' : 'Dataset impor lokal'}</Badge>
           </div>
           <div className="mb-3 grid gap-2 sm:grid-cols-3">
             <div className="rounded-lg border border-nexus-border bg-nexus-bg/70 p-3"><div className="text-xs text-nexus-muted">Failed / invalid</div><div className="text-lg font-semibold text-amber-300">{failedEvents.length}</div></div>
@@ -123,7 +191,7 @@ export function CybersecurityPage() {
             <input id="auth-log-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Filter user, source IP, or message" className="min-w-0 flex-1 rounded-lg border border-nexus-border bg-nexus-bg px-3 py-2 text-sm text-nexus-text" />
             <label className="sr-only" htmlFor="auth-log-kind">Filter event type</label>
             <select id="auth-log-kind" value={kindFilter} onChange={(event) => setKindFilter(event.target.value)} className="rounded-lg border border-nexus-border bg-nexus-bg px-3 py-2 text-sm text-nexus-text">
-              <option value="all">All events</option><option value="failed">Failed / invalid</option><option value="accepted">Accepted login</option><option value="other">Other / unparsed</option>
+              <option value="all">All events</option><option value="failed">Failed / invalid</option><option value="accepted">Accepted login</option><option value="other">Other</option><option value="unparsed">Unparsed</option>
             </select>
           </div>
           <div className="overflow-x-auto rounded-lg border border-nexus-border">
@@ -147,7 +215,7 @@ export function CybersecurityPage() {
           {error && <p role="alert" className="mt-2 text-xs text-rose-300">{error}</p>}
           {alerts.map((alert) => <div key={alert.alert_id} className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs"><div className="flex items-center gap-2"><Badge tone="warn">{alert.severity}</Badge><strong>{alert.title}</strong></div><p className="mt-2 text-nexus-muted">{alert.reasoning}</p>{alert.mitre_candidates.map((candidate) => <p key={candidate.technique_id} className="mt-1">Possible mapping: <a className="text-sky-400 underline" href={candidate.reference_url} target="_blank" rel="noreferrer">{candidate.technique_id} {candidate.name}</a> (confidence {candidate.confidence}; ATT&amp;CK {candidate.source_version}, verified {candidate.source_last_modified})</p>)}</div>)}
           {user && <div className="mt-4 border-t border-nexus-border pt-3"><h3 className="text-sm font-semibold">Riwayat triase tersimpan</h3>{history.length ? <ul className="mt-2 space-y-1">{history.map((item) => <li key={item.id}><button className="text-left text-xs text-sky-300 hover:underline" onClick={() => void openTriage(item.id)}>#{item.id} · {item.severity} · {item.analyst_assessment} · {new Date(item.created_at).toLocaleString()}</button></li>)}</ul> : <p className="mt-1 text-xs text-nexus-muted">Belum ada triase tersimpan.</p>}{selectedTriage && <div className="mt-3 rounded-lg border border-nexus-border p-3 text-xs"><strong>Triase #{selectedTriage.id}</strong><p className="mt-1">{selectedTriage.analyst_notes || 'Tidak ada catatan.'}</p><p className="mt-2">Evidence tersimpan: {selectedTriage.evidence_events.length} event</p></div>}</div>}
-          <p className="mt-3 text-xs text-nexus-muted">IP `203.0.113.45` adalah alamat dokumentasi aman (RFC 5737), bukan IP publik nyata.</p>
+          {datasetCode === SYNTHETIC_DATASET && <p className="mt-3 text-xs text-nexus-muted">IP `203.0.113.45` adalah alamat dokumentasi aman (RFC 5737), bukan IP publik nyata.</p>}
           <Link to="/labs/soc-ssh-bruteforce-triage" className="mt-3 inline-flex text-sm font-medium text-sky-400 hover:underline">Buka Lab Triage →</Link>
         </Card>
 

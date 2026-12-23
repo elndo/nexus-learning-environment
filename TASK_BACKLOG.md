@@ -68,10 +68,13 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [x] Implementasikan incident workflow persisted/user-scoped (Detection, Triage, Investigation, Containment, Eradication, Recovery, Lessons Learned), dashboard, checklist, timeline, report dan rubric; tests backend 21/21, UI/API interaction Vitest lulus.
 - [x] Hubungkan incident ke saved SOC triage/alert/evidence; enforce CSRF, owner isolation, valid forward transitions, checklist claims, skip/exception reason, dan explicit performed/simulated/recommended labels.
 - [x] Uji persistence lintas restart app, incident evidence owner checks, rubric/report generation, serta migration additive dari DB kosong (`43eace1a1f62`).
-- [ ] Implementasikan SOC import log lokal yang divalidasi dan filter/grouping lanjutan; incident report export JSON tersedia pada milestone ini.
+- [x] Implementasikan safe log import (auth.log/RFC3164-style syslog dan NEXUS JSONL), preview, bounded parsing, history, dataset detail/export, user isolation, serta SOC triage integration; migration `39d6d866c350`.
+- [ ] Implementasikan kurikulum OWASP Top 10 2025/WSTG 4.2 yang bersumber, dapat dicari/dibaca/diselesaikan, assessment-linked.
+- [ ] Lengkapi security lab catalog dengan seluruh wajib: authorized scope, environment, steps, expected output, evidence, verification, cleanup, rubric, references.
 - [ ] Pastikan setiap lab keamanan memiliki scope boundary & safety attestation eksplisit
 - [ ] Uji unit/integration & verifikasi boundary keselamatan
-- [ ] Checkpoint Git Phase 5
+- [x] Checkpoint Safe Log Import milestone (2026-12-23).
+- [ ] Checkpoint akhir Git Phase 5 setelah kurikulum/lab QA.
 
 ## Phase 6 — Career Simulation, Governance & Analytics
 - [ ] Implementasikan Career Simulation tickets (NOC, Network Engineer, IT Infrastructure, SOC) dengan SLA/priority, incident report, rubric evaluation

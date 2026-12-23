@@ -109,3 +109,14 @@ Satu warning backend masih tersisa: Starlette `TestClient` memperingatkan integr
 - UI belum diverifikasi manual di browser desktop/mobile atau Playwright; automated interaction coverage saat ini menguji pembuatan incident dari triage dan render alert/evidence.
 - Satu Starlette `TestClient` deprecation warning terkait integrasi `httpx` tetap ada.
 - Stage transition dan action type merekam pernyataan analis; NEXUS tidak memverifikasi tindakan operasional secara independen.
+## Phase 5 — Safe Log Import (2026-12-23)
+
+| Check | Result | Status |
+| --- | --- | --- |
+| Backend suite | Pytest 32/32 passed, including parser bounds, malformed input, preview/import, CSRF, owner isolation, persistence, export, traversal-safe names, and triage use. | PASS |
+| Frontend suite | Vitest 9/9 passed, including preview, import confirmation, and opening saved dataset. | PASS |
+| Frontend quality | ESLint, TypeScript typecheck, and production build passed. | PASS |
+| Migration | Empty SQLite database upgraded through `39d6d866c350`; Alembic reported no drift. Default development DB remains behind head and was not modified. | PASS |
+| Python syntax | `compileall -q app` passed. | PASS |
+
+One existing Starlette/httpx deprecation warning remains. Supported formats, bounds, timestamp assumptions, and unsupported inputs are documented in `docs/security/LOG_IMPORT_FORMAT_SUPPORT.md`.

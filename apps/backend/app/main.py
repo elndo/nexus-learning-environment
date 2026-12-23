@@ -64,6 +64,24 @@ def create_app() -> FastAPI:
 
     @app.middleware("http")
     async def evidence_request_size_middleware(request: Request, call_next):
+        if request.method == "POST" and request.url.path in {
+            "/api/security/imports/preview",
+            "/api/security/imports",
+        }:
+            raw_length = request.headers.get("content-length")
+            if not raw_length or not raw_length.isdigit():
+                return JSONResponse(
+                    status_code=411,
+                    content={"detail": "Upload log memerlukan Content-Length agar batas request dapat diterapkan."},
+                    headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+                )
+            max_request_bytes = settings.max_security_log_bytes + 64 * 1024
+            if int(raw_length) > max_request_bytes:
+                return JSONResponse(
+                    status_code=413,
+                    content={"detail": f"Ukuran request log melebihi batas {settings.max_security_log_bytes} byte."},
+                    headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"},
+                )
         if request.method == "POST" and request.url.path.startswith("/api/labs/") and request.url.path.endswith("/evidence"):
             raw_length = request.headers.get("content-length")
             if raw_length and raw_length.isdigit():
