@@ -2,6 +2,19 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.5.1] - 2026-12-23 (Phase 5 — Persisted SOC triage)
+### Added
+- Local synthetic dataset and auth-log timeline API with searchable event kinds and explainable SSH authentication burst severity.
+- Possible MITRE ATT&CK T1110 mapping with reference URL, source version/date, and explicit uncertainty language.
+- Additive `security_triages` migration, CSRF-protected user-scoped save/history/detail endpoints, evidence and alert snapshots, analyst/MITRE assessment, notes, scope acknowledgment, and audit log entry.
+- Cybersecurity UI now consumes the backend dataset and allows authenticated analysts to save and reopen triage history; offline preview remains read-only.
+
+### Verified
+- Backend 14/14; frontend Vitest 7/7; frontend typecheck, lint and production build passed; migration applied to a throwaway empty SQLite DB.
+
+### Remaining
+- Incident response lifecycle, import/export, broad security curriculum/labs, Phase 6/7, dependency audit, and full final QA remain open.
+
 ## [0.4.0] - 2026-12-22 (Phase 4 — Virtual Lab Center)
 ### Added
 - Lab catalog/detail Phase 4 dengan 10 seeded labs, device/IP tables, prerequisites, steps, expected states, troubleshooting, reset guidance, safety boundaries, checklist, dan rubric.

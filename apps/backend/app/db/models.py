@@ -473,6 +473,28 @@ class LabEvidence(Base):
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 
+class SecurityTriage(Base):
+    """User-scoped snapshot of a reviewed local security alert and its evidence."""
+
+    __tablename__ = "security_triages"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    dataset_code: Mapped[str] = mapped_column(String(80), nullable=False)
+    dataset_version: Mapped[str] = mapped_column(String(32), nullable=False)
+    alert_id: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
+    severity: Mapped[str] = mapped_column(String(16), nullable=False)
+    status: Mapped[str] = mapped_column(String(24), default="reviewed", nullable=False)
+    alert_snapshot_json: Mapped[str] = mapped_column(Text, nullable=False)
+    evidence_events_json: Mapped[str] = mapped_column(Text, nullable=False)
+    analyst_assessment: Mapped[str] = mapped_column(String(32), nullable=False)
+    mitre_assessment: Mapped[str] = mapped_column(String(32), nullable=False)
+    analyst_notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    scope_acknowledged: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+
 # ---------------------------------------------------------------------------
 # 7. Personal Learning, Career & Skills
 # ---------------------------------------------------------------------------

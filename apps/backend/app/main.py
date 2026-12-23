@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import admin, assessment, auth, catalog, health, labs, learning
+from app.api.routes import admin, assessment, auth, catalog, health, labs, learning, security
 from app.core.config import get_settings
 from app.db.fts import ensure_fts_table
 from app.db.session import Base, get_sessionmaker, init_db_runtime
@@ -96,6 +96,7 @@ def create_app() -> FastAPI:
     app.include_router(learning.router)
     app.include_router(assessment.router)
     app.include_router(labs.router)
+    app.include_router(security.router)
     app.include_router(admin.router)
     return app
 

@@ -60,9 +60,13 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 
 ## Phase 5 — Cybersecurity Center
 - [x] Audit UI/seed Cybersecurity yang ada dan verifikasi dataset lokal sintetis RFC 5737.
-- [~] Buat Blue Team auth-log triage workspace: parser, event counts/source summary, search/type filters, defensive scope acknowledgment; status review hanya di sesi UI dan belum persisten.
+- [x] Buat Blue Team auth-log triage workspace: parser backend dan UI, event timeline, search/type filters, synthetic dataset lokal, defensive scope acknowledgment.
+- [x] Buat explainable alert severity untuk burst SSH auth failure, dukung evidence event dan kandidat ATT&CK T1110 ber-confidence possible beserta versi/referensi.
+- [x] Persist triage snapshot, assessment, notes, evidence, audit event dan riwayat user-scoped dengan CSRF dan migration additive `c71a9d32e841`.
+- [x] Integrasikan UI save/reopen history dan keadaan offline/login; backend 13/13, frontend 7/7.
 - [ ] Implementasikan kurikulum Cybersecurity: fundamentals, network security, Blue Team/SOC, SIEM, IR (NIST SP 800-61r3), MITRE ATT&CK mapping, vuln mgmt, OWASP Top 10 / WSTG, controlled Red Team exercises
-- [ ] Lanjutkan ke event timeline/SIEM alert reasoning, incident workflow, dan persisten evidence review setelah vertical slice direview.
+- [ ] Implementasikan incident workflow end-to-end (Detection, Triage, Investigation, Containment, Eradication, Recovery, Lessons Learned), dashboard, checklist, timeline, report dan rubric.
+- [ ] Implementasikan SOC import log lokal yang divalidasi, filter/grouping lanjutan, assessment detail dan export laporan insiden.
 - [ ] Pastikan setiap lab keamanan memiliki scope boundary & safety attestation eksplisit
 - [ ] Uji unit/integration & verifikasi boundary keselamatan
 - [ ] Checkpoint Git Phase 5

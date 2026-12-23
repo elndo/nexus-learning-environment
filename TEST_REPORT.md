@@ -79,4 +79,16 @@ Laporan hasil pengujian aktual per fase. Hanya pengujian yang benar-benar dijala
 | Typecheck and lint | `scripts/npm-nexus.cmd run typecheck` / `run lint` | No TypeScript or ESLint errors. | PASS |
 | Production build | `scripts/npm-nexus.cmd run build` | Build passed; initial JS 308.61 kB, lazy React Flow topology chunk 256.14 kB (88.79 kB gzip). | PASS |
 
-Phase 5 remains IN PROGRESS. The triage review state is session-only and does not create persisted evidence.
+Phase 5 remains IN PROGRESS. The initial UI review state was session-only; the SOC persistence milestone below replaces it with saved user-scoped triage evidence.
+
+## Phase 5 — SOC persistence milestone (2026-12-23)
+
+| Pemeriksaan | Perintah / Metode | Hasil Aktual | Status |
+| --- | --- | --- | --- |
+| Backend integration | `.venv\Scripts\python.exe -m pytest -v -p no:cacheprovider --basetemp=.pytest-tmp` | 14/14 passed; termasuk dataset timeline, threshold alert, evidence window, T1110 candidate, CSRF, persistent history, snapshot, dan isolasi antar user. | PASS |
+| Empty DB migration | `NEXUS_DB_PATH=.pytest-tmp\migration-phase5.db python -m alembic upgrade head` | Initial schema dan additive revision `c71a9d32e841` berhasil diterapkan ke DB sementara. | PASS |
+| Frontend typecheck/lint/build | `npm run typecheck`, `npm run lint`, `npm run build` | Seluruh perintah lulus tanpa error. | PASS |
+| Frontend tests | `npm test` | Vitest 7/7 passed; termasuk perilaku preview saat backend offline. | PASS |
+| Diff hygiene | `git diff --check` | Tidak ada whitespace error. Git memberi peringatan normal CRLF untuk file yang diedit. | PASS |
+
+Satu warning backend masih tersisa: Starlette `TestClient` memperingatkan integrasi `httpx` dan menyarankan `httpx2`; belum diubah karena perlu evaluasi kompatibilitas dependency. Vitest perlu dijalankan di luar sandbox pada environment ini karena akses bundler ke direktori induk ditolak sandbox.
