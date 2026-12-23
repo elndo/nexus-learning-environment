@@ -1,6 +1,6 @@
 # NEXT SESSION — NEXUS
 
-**Checkpoint:** Phase 4 completed (`7e61d53`). Base Phase 5 UI checkpoint `299b5c6`; SOC persistence milestone implemented and awaiting checkpoint commit.
+**Checkpoint:** Phase 4 completed (`7e61d53`). SOC persistence milestone: `f8113f6` (Phase 5 remains in progress).
 
 ## Existing implementation
 
