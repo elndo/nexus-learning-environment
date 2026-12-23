@@ -1,6 +1,6 @@
 # NEXT SESSION — NEXUS
 
-**Checkpoint:** SOC persistence `f8113f6`; Incident Response workflow `43eace1a1f62` (Phase 5 remains in progress).
+**Checkpoint:** SOC persistence `f8113f6`; Incident Response workflow commit `808c5ee`, migration `43eace1a1f62` (Phase 5 remains in progress).
 
 ## Existing implementation
 
