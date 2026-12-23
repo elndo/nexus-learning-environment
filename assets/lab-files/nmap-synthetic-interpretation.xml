@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<!DOCTYPE nmaprun>
+<nmaprun scanner="nmap" args="NEXUS synthetic fixture; no scan executed" start="1798000000" version="7.95" xmloutputversion="1.05">
+  <host><status state="up" reason="fixture"/><address addr="192.0.2.10" addrtype="ipv4"/><hostnames><hostname name="router.lab.invalid" type="user"/></hostnames>
+    <ports><port protocol="tcp" portid="22"><state state="open" reason="fixture"/><service name="ssh" product="OpenSSH" version="9.x-example" method="table" conf="3"/></port><port protocol="tcp" portid="443"><state state="open" reason="fixture"/><service name="https" method="table" conf="3"/></port></ports><os><osmatch name="Synthetic lab system; not fingerprinted" accuracy="0"/></os>
+  </host>
+  <host><status state="up" reason="fixture"/><address addr="192.0.2.20" addrtype="ipv4"/><hostnames><hostname name="app.lab.invalid" type="user"/></hostnames>
+    <ports><port protocol="tcp" portid="8080"><state state="filtered" reason="fixture"/><service name="http-proxy" method="table" conf="3"/></port></ports>
+  </host>
+  <runstats><finished time="1798000001" timestr="Synthetic fixture only" elapsed="0.00" summary="This XML is hand-authored training data; no network scan was run." exit="success"/><hosts up="2" down="0" total="2"/></runstats>
+</nmaprun>

@@ -92,7 +92,7 @@ Semua perubahan signifikan per fase dicatat di file ini.
 - Skrip pemeriksaan environment `scripts/check-env.ps1`.
 - File pelacakan proyek: `README.md`, `PROJECT_STATUS.md`, `TASK_BACKLOG.md`, `CHANGELOG.md`, `NEXT_SESSION.md`, `TEST_REPORT.md`.
 
-## [0.5.3] - 2026-12-23 (Phase 5 — Safe Log Import)
+## [0.5.3] - 2026-12-23 (Phase 5 â€” Safe Log Import)
 ### Added
 - User-scoped bounded log preview/import/history/detail/export for RFC3164-style auth/syslog and NEXUS JSONL, with safe UUID storage and checksum validation.
 - Imported datasets feed the existing persistent SOC triage flow; upload UI previews and reopens backend datasets.
@@ -105,7 +105,7 @@ Semua perubahan signifikan per fase dicatat di file ini.
 ### Remaining
 - OWASP/WSTG curriculum and completed Security Lab integration/QA remain open.
 
-## [0.5.4] - 2026-12-23 (Phase 5 — OWASP/WSTG Curriculum)
+## [0.5.4] - 2026-12-23 (Phase 5 â€” OWASP/WSTG Curriculum)
 ### Added
 - Ten original OWASP Top 10:2025 learning lessons and an OWASP WSTG v4.2 checklist lesson seeded idempotently into the existing Cybersecurity course.
 - Lessons are searchable/readable via catalog APIs, linked via the existing cybersecurity learning paths, and use existing user-scoped progress; formative knowledge checks/rubrics and official source/version metadata included.
@@ -116,3 +116,18 @@ Semua perubahan signifikan per fase dicatat di file ini.
 
 ### Remaining
 - Security lab component coverage, assessment persistence and Skill Matrix integration remain open.
+
+## [0.5.5] - 2026-12-23 (Phase 5 â€” Cybersecurity Center complete)
+### Added
+- 21 scoped security labs with complete objectives, starting scenarios, expected outcomes, evidence and verification requirements, cleanup, rubric, and references. Added synthetic Nmap XML, PCAP, and web case fixtures.
+- Additive lab metadata migration `a146bf80dc3a`; completion now requires a score for every rubric criterion and feeds user-scoped Skill Matrix evidence.
+- Skill Matrix API/UI uses scored exam objective and lab rubric records; lesson completion no longer creates a synthetic skill score.
+- OWASP/WSTG questions added to the Question Bank and existing exam.
+- Upgraded Vitest/jsdom/React Router to patched compatible majors; added `httpx2` for Starlette TestClient.
+- Phase 5 source registries, safe import/lab docs, and security audit report.
+
+### Verified
+- Backend 37/37, frontend 11/11, typecheck/lint/production build, empty DB migration/Alembic check, and npm audit 0 vulnerabilities.
+
+### Limitations
+- Manual/Playwright responsive QA, backend static lint/type tooling, and a live intentionally vulnerable web target remain outside this milestone; see `TEST_REPORT.md` and security audit report.

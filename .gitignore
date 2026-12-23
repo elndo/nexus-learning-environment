@@ -42,6 +42,8 @@ certs/
 test-results/
 playwright-report/
 blob-report/
+apps/backend/.curriculum-*/
+apps/backend/.phase5-*/
 
 # OS / Editor
 .DS_Store

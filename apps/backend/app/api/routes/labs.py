@@ -11,7 +11,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
 
 from app.api.deps import client_ip, get_current_user, get_user_role_names, log_audit, verify_csrf
@@ -48,6 +48,9 @@ ALLOWED_LAB_TEMPLATE_FILES = {
     "vlsm-exercise.csv",
     "wireshark-capture-guide.txt",
     "nmap-authorized-scope.txt",
+    "nmap-synthetic-interpretation.xml",
+    "nexus-synthetic-icmp.pcap",
+    "web-security-case-fixtures.json",
 }
 
 LAB_TEMPLATE_FILES_BY_SLUG = {
@@ -60,6 +63,20 @@ LAB_TEMPLATE_FILES_BY_SLUG = {
     "linux-ssh-firewall-logs": ["ubuntu-netplan-lab.yaml"],
     "wireshark-dns-tcp-dhcp": ["wireshark-capture-guide.txt"],
     "nmap-authorized-lab-subnet": ["nmap-authorized-scope.txt"],
+    "blue-linux-auth-log": ["sample-auth.log"],
+    "blue-failed-login-investigation": ["sample-auth.log"],
+    "blue-event-correlation": ["sample-auth.log"],
+    "blue-network-traffic-analysis": ["nexus-synthetic-icmp.pcap"],
+    "netsec-nmap-interpretation": ["nmap-synthetic-interpretation.xml"],
+    "netsec-pcap-investigation": ["nexus-synthetic-icmp.pcap"],
+    "web-authentication-testing": ["web-security-case-fixtures.json"],
+    "web-authorization-testing": ["web-security-case-fixtures.json"],
+    "web-input-validation": ["web-security-case-fixtures.json"],
+    "web-xss-demo": ["web-security-case-fixtures.json"],
+    "web-sqli-demo": ["web-security-case-fixtures.json"],
+    "web-file-upload-security": ["web-security-case-fixtures.json"],
+    "web-session-security": ["web-security-case-fixtures.json"],
+    "web-security-misconfiguration": ["web-security-case-fixtures.json"],
 }
 
 
@@ -69,6 +86,13 @@ class LabAttemptUpdateRequest(BaseModel):
     rubric_scores: dict[str, int] = Field(default_factory=dict)
     self_notes: str = Field(default="", max_length=10000)
     mark_completed: bool = False
+
+    @field_validator("rubric_scores")
+    @classmethod
+    def _validate_score_map(cls, value: dict[str, int]) -> dict[str, int]:
+        if len(value) > 20 or any(not key.strip() or len(key) > 120 or score < 0 or score > 100 for key, score in value.items()):
+            raise ValueError("Skor rubric harus memakai kriteria valid dan nilai 0–100.")
+        return value
 
 
 class SubnetCalcRequest(BaseModel):
@@ -123,7 +147,9 @@ def _serialize_lab(lab: Lab) -> dict:
         "estimated_minutes": lab.estimated_minutes,
         "summary": lab.summary,
         "prerequisites": _loads(lab.prerequisites_json, []),
+        "objectives": _loads(lab.objectives_json, []),
         "software_requirements": _loads(lab.software_requirements_json, []),
+        "starting_configuration": _loads(lab.starting_configuration_json, []),
         "diagram_kind": lab.diagram_kind,
         "ip_table": _loads(lab.ip_table_json, []),
         "trust_boundary": lab.trust_boundary,
@@ -132,7 +158,10 @@ def _serialize_lab(lab: Lab) -> dict:
         "troubleshooting": _loads(lab.troubleshooting_json, []),
         "reset_steps": _loads(lab.reset_steps_json, []),
         "checklist": _loads(lab.checklist_json, []),
+        "evidence_requirements": _loads(lab.evidence_requirements_json, []),
+        "verification": _loads(lab.verification_json, []),
         "rubric": _loads(lab.rubric_json, []),
+        "references": _loads(lab.references_json, []),
         "mitre_techniques": _loads(lab.mitre_techniques_json, []),
         "screenshot_status": lab.screenshot_status,
         "is_isolated_security_lab": lab.is_isolated_security_lab,
@@ -169,9 +198,10 @@ def download_lab_template(
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Nama file tidak valid.") from exc
     if not path.is_file():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File tidak tersedia di disk.")
+    media_type = {".pcap": "application/vnd.tcpdump.pcap", ".xml": "application/xml", ".json": "application/json"}.get(path.suffix.lower(), "text/plain; charset=utf-8")
     return FileResponse(
         path,
-        media_type="text/plain; charset=utf-8",
+        media_type=media_type,
         filename=filename,
         headers={
             "Content-Disposition": f'attachment; filename="{filename}"',
@@ -255,34 +285,39 @@ def update_lab_attempt(
             weight_total += w
     computed_score = round(weighted_sum / weight_total) if weight_total > 0 else None
 
+    if payload.mark_completed:
+        criteria = {r.get("criterion", "") for r in rubric if r.get("criterion")}
+        if not payload.safety_acknowledged:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Konfirmasi batas keselamatan lab wajib dicentang sebelum menyelesaikan lab.")
+        if not criteria or not criteria.issubset(sanitized_rubric) or computed_score is None:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Nilai semua kriteria rubric diperlukan sebelum lab dinilai selesai.")
+
     att.safety_acknowledged = payload.safety_acknowledged
     att.checklist_state_json = json.dumps(payload.checklist_state, ensure_ascii=False)
     att.rubric_scores_json = json.dumps(sanitized_rubric, ensure_ascii=False)
     att.self_notes = payload.self_notes
     att.score_percent = computed_score
     if payload.mark_completed:
-        if not payload.safety_acknowledged:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Konfirmasi batas keselamatan lab wajib dicentang sebelum menyelesaikan lab.",
-            )
         att.status = "completed"
         att.completed_at = datetime.now(timezone.utc)
     db.commit()
 
     if payload.mark_completed:
         skill = db.query(Skill).filter(Skill.domain == lab.domain).first()
+        if skill is None and lab.is_isolated_security_lab:
+            skill = db.query(Skill).filter(Skill.slug == "soc-triage").first()
         if skill:
-            db.add(
-                SkillAssessment(
-                    skill_id=skill.id,
-                    user_id=user.id,
-                    source_type="lab_rubric",
-                    source_id=lab.lab_code,
-                    score_percent=computed_score if computed_score is not None else 75,
-                    evidence_note=f"Completed {lab.lab_code} ({lab.title})",
-                )
-            )
+            assessment = db.query(SkillAssessment).filter(
+                SkillAssessment.skill_id == skill.id,
+                SkillAssessment.user_id == user.id,
+                SkillAssessment.source_type == "lab_rubric",
+                SkillAssessment.source_id == lab.lab_code,
+            ).first()
+            if assessment is None:
+                assessment = SkillAssessment(skill_id=skill.id, user_id=user.id, source_type="lab_rubric", source_id=lab.lab_code, score_percent=computed_score, evidence_note="")
+                db.add(assessment)
+            assessment.score_percent = computed_score
+            assessment.evidence_note = f"Rubric scored for {lab.lab_code} ({lab.title}); checklist claims are not independent execution proof."
             db.commit()
 
     return get_lab_attempt(slug, db, user)

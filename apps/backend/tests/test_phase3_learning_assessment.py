@@ -108,6 +108,11 @@ def test_exam_snapshot_immutability_and_analytics(client: TestClient):
         "Q-LNX-001": ["A"],
         "Q-SEC-001": ["A"],
         "Q-SEC-002": ["B"],
+        "Q-OWASP-A01": ["B"],
+        "Q-OWASP-A05": ["B"],
+        "Q-OWASP-A07": ["B"],
+        "Q-OWASP-A09": ["B"],
+        "Q-WSTG-SCOPE": ["B"],
     }
     for code, labels in correct_picks.items():
         r = client.patch(

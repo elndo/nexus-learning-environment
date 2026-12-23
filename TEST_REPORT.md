@@ -109,7 +109,7 @@ Satu warning backend masih tersisa: Starlette `TestClient` memperingatkan integr
 - UI belum diverifikasi manual di browser desktop/mobile atau Playwright; automated interaction coverage saat ini menguji pembuatan incident dari triage dan render alert/evidence.
 - Satu Starlette `TestClient` deprecation warning terkait integrasi `httpx` tetap ada.
 - Stage transition dan action type merekam pernyataan analis; NEXUS tidak memverifikasi tindakan operasional secara independen.
-## Phase 5 — Safe Log Import (2026-12-23)
+## Phase 5 â€” Safe Log Import (2026-12-23)
 
 | Check | Result | Status |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ Satu warning backend masih tersisa: Starlette `TestClient` memperingatkan integr
 
 One existing Starlette/httpx deprecation warning remains. Supported formats, bounds, timestamp assumptions, and unsupported inputs are documented in `docs/security/LOG_IMPORT_FORMAT_SUPPORT.md`.
 
-## Phase 5 — OWASP/WSTG Curriculum (2026-12-23)
+## Phase 5 â€” OWASP/WSTG Curriculum (2026-12-23)
 
 | Check | Result | Status |
 | --- | --- | --- |
@@ -132,3 +132,26 @@ One existing Starlette/httpx deprecation warning remains. Supported formats, bou
 | Frontend | Vitest 9/9, typecheck, lint, production build passed. | PASS |
 
 Phase 5 remains open: security lab completeness/evidence workflow and assessment-to-Skill-Matrix integration have not yet been verified.
+
+## Phase 5 â€” Final Integration and Security QA (2026-12-23)
+
+| Check | Result | Status |
+| --- | --- | --- |
+| Backend full suite | Pytest 37/37 passed across auth/API, learning/exam, lab, SOC, incident, log import, OWASP/WSTG, and Skill Matrix tests. | PASS |
+| Backend migration | Empty SQLite database upgraded through `a146bf80dc3a`; `alembic check` reports no new operations. The existing developer DB was not upgraded. | PASS |
+| Backend syntax | `compileall -q app` passed. Starlette warning cleared by `httpx2`; no warnings in final full pytest output. | PASS |
+| Frontend tests | Vitest 11/11 in 6 files, including import preview/persistence, API-backed incident, scored lab completion, and API-backed Skill Matrix. | PASS |
+| Frontend static quality | TypeScript typecheck and ESLint passed. | PASS |
+| Production build | Vite 6.4.6 build passed; initial JS 354.86 kB (104.72 kB gzip); lazy topology chunk 256.15 kB (88.78 kB gzip). | PASS |
+| npm security | `npm audit --json`: 0 vulnerabilities after no-force upgrades; details in `docs/security/SECURITY_AUDIT_REPORT.md`. | PASS |
+| API / data integration | Owner-isolated imported datasets feed SOC triage; incidents retain snapshots; labs require complete scored rubrics; user-scoped Skill Matrix counts exams/lab rubric, not lesson completion. | PASS |
+| Safety fixtures | Nmap XML is synthetic and explicitly states no scan occurred; PCAP is two synthetic ICMP packets; web fixture is static, non-executable case data. | PASS |
+
+### Remaining quality limitations
+
+- No Playwright or manual desktop/mobile browser review was run.
+- Backend mypy/Ruff tooling is not configured; tests and `compileall` are the backend checks.
+- Vitest prints a performance advisory because jsdom is created once per test file; isolation was retained rather than sharing browser state. Current full test run is 11 tests and completed successfully.
+- Static web security case cards do not provide an intentionally vulnerable live web server. This is deliberate to keep the MVP local and avoid exposing a vulnerable service.
+- Rubric ratings and scope acknowledgments are learner assessments/attestations, not independent proof of operational execution.
+- Existing developer SQLite DB remains behind migration head; only disposable empty databases were upgraded for validation.

@@ -15,6 +15,39 @@ from app.db.session import get_db
 router = APIRouter(prefix="/api/learning", tags=["learning"])
 
 
+@router.get("/skills/matrix")
+def get_skill_matrix(db: Session = Depends(get_db), user: User = Depends(get_current_user)) -> list[dict]:
+    """Skill evidence is based only on scored exams or fully scored lab rubrics."""
+    result: list[dict] = []
+    for skill in db.query(Skill).order_by(Skill.domain, Skill.name).all():
+        assessments = (
+            db.query(SkillAssessment)
+            .filter(
+                SkillAssessment.user_id == user.id,
+                SkillAssessment.skill_id == skill.id,
+                SkillAssessment.source_type.in_(["exam_objective", "lab_rubric"]),
+            )
+            .order_by(SkillAssessment.assessed_at.desc(), SkillAssessment.id.desc())
+            .all()
+        )
+        best = max((assessment.score_percent for assessment in assessments), default=None)
+        level = "Not assessed" if best is None else "Foundational" if best < 40 else "Developing" if best < 70 else "Competent" if best < 85 else "Proficient"
+        result.append({
+            "skill_slug": skill.slug,
+            "domain": skill.domain,
+            "name": skill.name,
+            "target_role": skill.target_role,
+            "description": skill.description,
+            "level": level,
+            "best_score": best,
+            "latest_score": assessments[0].score_percent if assessments else None,
+            "evidence_count": len(assessments),
+            "evidence": [{"source_type": a.source_type, "source_id": a.source_id, "score_percent": a.score_percent, "assessed_at": a.assessed_at.isoformat(), "note": a.evidence_note} for a in assessments[:10]],
+            "gap_note": "Complete a scored exam objective or a fully scored lab rubric to build verified evidence." if best is None or best < 70 else "Continue with a higher-difficulty assessment and preserve the supporting evidence.",
+        })
+    return result
+
+
 class ProgressUpdateRequest(BaseModel):
     status: str = Field(pattern=r"^(in_progress|completed)$")
     percent_complete: int = Field(default=100, ge=0, le=100)
@@ -81,33 +114,6 @@ def update_lesson_progress(
         rec.percent_complete = 100 if payload.status == "completed" else payload.percent_complete
         rec.completed_at = now if payload.status == "completed" else rec.completed_at
     db.commit()
-
-    # Record lightweight skill evidence on lesson completion (avoid duplicate per lesson)
-    if payload.status == "completed":
-        skill = db.query(Skill).filter(Skill.domain == lesson.domain).first()
-        if skill:
-            exists = (
-                db.query(SkillAssessment)
-                .filter(
-                    SkillAssessment.user_id == user.id,
-                    SkillAssessment.skill_id == skill.id,
-                    SkillAssessment.source_type == "lesson",
-                    SkillAssessment.source_id == lesson.slug,
-                )
-                .first()
-            )
-            if not exists:
-                db.add(
-                    SkillAssessment(
-                        skill_id=skill.id,
-                        user_id=user.id,
-                        source_type="lesson",
-                        source_id=lesson.slug,
-                        score_percent=80,
-                        evidence_note=f"Completed lesson: {lesson.title}",
-                    )
-                )
-                db.commit()
 
     return {
         "lesson_slug": lesson.slug,

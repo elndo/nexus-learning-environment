@@ -1,7 +1,7 @@
 # PROJECT STATUS — NEXUS
 
 **Terakhir diperbarui:** 2026-12-23
-**Fase Aktif:** Phase 5 — Cybersecurity Center (Phase 4 selesai)
+**Fase Aktif:** Phase 6 — Career Simulation & Analytics (Phase 5 selesai)
 
 ## Ringkasan Progres Fase
 
@@ -12,7 +12,7 @@
 | Phase 2 | Backend & Database | **DONE** | `18baeb4` | FastAPI, SQLAlchemy 2.x, SQLite FTS5, Alembic `b0b908598ce7`, Argon2 + cookie session + CSRF + RBAC, seed idempoten, frontend auth/API client. Pytest 4/4 & Vitest 4/4 PASS. |
 | Phase 3 | Learning & Assessment Engine | **DONE** | Commit Phase 3 | Progress/notes/bookmarks API, FTS5 global search UI, question bank, timed exam immutable snapshots, CCNA v1.1/v2.0 verified (Feb 2/3, 2027). Pytest 6/6 & Vitest 4/4 PASS. |
 | Phase 4 | Virtual Lab Center | **DONE** | `7e61d53` | 10 lab; file per lab; React Flow schematic interaktif; CIDR/VLSM; checklist/rubric; evidence API. Backend 11/11, frontend Vitest 4/4, typecheck/lint/build PASS. |
-| Phase 5 | Cybersecurity Center | IN PROGRESS | `f8113f6` SOC; `808c5ee` IR; `TBD` safe log import | SOC triage dan Incident Response dipertahankan. Safe local log import selesai dan teruji dengan migration additive `39d6d866c350`; OWASP/WSTG curriculum dan security lab integration masih terbuka. |
+| Phase 5 | Cybersecurity Center | **DONE** | `f8113f6` SOC; `808c5ee` IR; `0c1e94f` import; `c8da639` OWASP/WSTG; final Phase 5 completion checkpoint | User-scoped SOC triage + 7-stage IR; bounded log import; OWASP Top 10:2025/WSTG v4.2 lessons; 21 authored security labs; safe fixtures; Question Bank/Exam and Skill Matrix integration. Additive migrations through `a146bf80dc3a`. Backend 37/37, frontend 11/11; quality checks and audit pass. |
 | Phase 6 | Career Simulation & Analytics | PENDING | — | NOC/NE/Infra/SOC tickets, SLA, skill matrix, content admin versioning, PCAP/Nmap XML parsers. |
 | Phase 7 | Integration, Offline & Final QA | PENDING | — | PWA, explicit offline packs, local HTTPS plan, backup/restore, security review, E2E QA. |
 
@@ -44,9 +44,10 @@
 - **React Flow topology:** diagram adalah schematic konseptual dari tabel IP, bukan file topologi emulator atau bukti hasil konfigurasi software.
 - **Browser E2E:** belum tersedia/running; UI terverifikasi dengan typecheck, lint, Vitest dan build, belum dicek manual pada viewport desktop/mobile.
 - **Backend lint/type check:** belum dikonfigurasi; `compileall` dan Pytest dijalankan.
-- **Dependency audit:** npm melaporkan 10 vulnerabilities (4 moderate, 3 high, 3 critical); audit/remediasi tetap dijadwalkan Phase 7.
-- **Starlette:** satu deprecation warning masih muncul dari `TestClient` dan dependency `httpx`; tidak menggagalkan tes.
+- **Dependency audit:** `npm audit` 0 vulnerabilities setelah upgrade kompatibel ke Vitest 5, jsdom 31, React Router 7; lihat `docs/security/SECURITY_AUDIT_REPORT.md`.
+- **Starlette:** `httpx2` menjadi backend TestClient; full pytest tidak lagi menghasilkan deprecation warning.
 - **Phase 5 SOC slice (2026-12-23):** backend 14/14 dan frontend Vitest 7/7; migration `c71a9d32e841` diuji dari DB kosong. Frontend lint/typecheck/build lulus. Penyimpanan membutuhkan login dan backend aktif; dataset preview lokal tetap tersedia offline.
 - **Phase 5 Incident Response (2026-12-23):** revision `43eace1a1f62` menambahkan incident, status history, checklist, timeline, evidence, notes, assessment, dan report. Backend 21/21, frontend Vitest 8/8, migration kosong + Alembic check, lint/typecheck/build lulus. UI belum diuji manual/Playwright.
 - **Phase 5 Safe Log Import (2026-12-23):** bounded UTF-8 RFC3164-style auth/syslog + NEXUS JSONL preview/import/history/detail/export, user-scoped file storage and SOC triage integration. Backend suite 32/32; frontend Vitest 9/9, lint/typecheck/build pass; empty DB migration through `39d6d866c350` and Alembic drift check pass. Default dev DB is behind head and was not upgraded.
+- **Phase 5 completion (2026-12-23):** 21 authored local/synthetic security labs include all required fields and safe Nmap XML/PCAP/web fixtures; scored rubric feeds user-scoped Skill Matrix API/UI. OWASP/WSTG content is in Question Bank and exam. Backend 37/37 without warnings; frontend 11/11, typecheck/lint/build pass; npm audit 0; full migration chain through `a146bf80dc3a` and Alembic drift check pass. See `TEST_REPORT.md` and `docs/security/`.
 - **Phase 5 OWASP/WSTG Curriculum (2026-12-23):** official Top 10:2025 and WSTG v4.2 references verified; 10+1 lessons seeded in the searchable Cybersecurity course; backend 34/34, frontend 9/9, typecheck/lint/build pass. Existing progress is user scoped; formative rubric does not itself affect Skill Matrix.

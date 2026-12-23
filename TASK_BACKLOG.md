@@ -64,17 +64,17 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [x] Buat explainable alert severity untuk burst SSH auth failure, dukung evidence event dan kandidat ATT&CK T1110 ber-confidence possible beserta versi/referensi.
 - [x] Persist triage snapshot, assessment, notes, evidence, audit event dan riwayat user-scoped dengan CSRF dan migration additive `c71a9d32e841`.
 - [x] Integrasikan UI save/reopen history dan keadaan offline/login; SOC milestone backend 14/14, frontend 7/7.
-- [ ] Implementasikan kurikulum Cybersecurity: fundamentals, network security, Blue Team/SOC, SIEM, IR (NIST SP 800-61r3), MITRE ATT&CK mapping, vuln mgmt, OWASP Top 10 / WSTG, controlled Red Team exercises
+- [x] Implementasikan kurikulum Cybersecurity: Blue Team/SOC, SIEM/IR, MITRE mapping, vulnerability management, OWASP/WSTG, dan controlled local exercises.
 - [x] Implementasikan incident workflow persisted/user-scoped (Detection, Triage, Investigation, Containment, Eradication, Recovery, Lessons Learned), dashboard, checklist, timeline, report dan rubric; tests backend 21/21, UI/API interaction Vitest lulus.
 - [x] Hubungkan incident ke saved SOC triage/alert/evidence; enforce CSRF, owner isolation, valid forward transitions, checklist claims, skip/exception reason, dan explicit performed/simulated/recommended labels.
 - [x] Uji persistence lintas restart app, incident evidence owner checks, rubric/report generation, serta migration additive dari DB kosong (`43eace1a1f62`).
 - [x] Implementasikan safe log import (auth.log/RFC3164-style syslog dan NEXUS JSONL), preview, bounded parsing, history, dataset detail/export, user isolation, serta SOC triage integration; migration `39d6d866c350`.
-- [ ] Implementasikan kurikulum OWASP Top 10 2025/WSTG 4.2 yang bersumber, dapat dicari/dibaca/diselesaikan, assessment-linked.
-- [ ] Lengkapi security lab catalog dengan seluruh wajib: authorized scope, environment, steps, expected output, evidence, verification, cleanup, rubric, references.
-- [ ] Pastikan setiap lab keamanan memiliki scope boundary & safety attestation eksplisit
-- [ ] Uji unit/integration & verifikasi boundary keselamatan
-- [x] Checkpoint Safe Log Import milestone (2026-12-23).
-- [ ] Checkpoint akhir Git Phase 5 setelah kurikulum/lab QA.
+- [x] Implementasikan OWASP Top 10:2025 + WSTG v4.2 bersumber, searchable/readable/completable; knowledge checks masuk Question Bank dan exam.
+- [x] Lengkapi 21 security labs dengan scope, objectives, starting scenario, expected output, evidence, verification, cleanup, rubric, dan referensi.
+- [x] Safety boundary/attestation, user-scoped saved rubric, Skill Matrix evidence, synthetic fixtures, tanpa arbitrary shell.
+- [x] Uji parser/import, SOC, incident, curriculum, labs, rubric/skill isolation, migration, dan frontend integration.
+- [x] Checkpoint Safe Log Import (`0c1e94f`) dan OWASP/WSTG (`c8da639`).
+- [x] Final Git checkpoint Phase 5 setelah quality/security QA.
 
 ## Phase 6 — Career Simulation, Governance & Analytics
 - [ ] Implementasikan Career Simulation tickets (NOC, Network Engineer, IT Infrastructure, SOC) dengan SLA/priority, incident report, rubric evaluation

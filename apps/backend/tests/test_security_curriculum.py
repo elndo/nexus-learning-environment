@@ -43,6 +43,9 @@ def test_top10_and_wstg_lessons_are_complete_searchable_and_linked(client: TestC
     search = client.get("/api/search", params={"q": "Mishandling Exceptional Conditions"})
     assert search.status_code == 200
     assert any(item["entity_id"] == "owasp-2025-a10" for item in search.json()["results"])
+    questions = {item["code"] for item in client.get("/api/questions").json()}
+    assert {"Q-OWASP-A01", "Q-OWASP-A05", "Q-OWASP-A07", "Q-OWASP-A09", "Q-WSTG-SCOPE"}.issubset(questions)
+    assert client.get("/api/exams").json()[0]["question_count"] >= 9
 
     wstg = client.get("/api/lessons/owasp-wstg-v42-checklist").json()
     paragraphs = " ".join(p for section in wstg["sections"] for p in section["paragraphs"])

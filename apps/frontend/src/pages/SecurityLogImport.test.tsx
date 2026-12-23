@@ -39,7 +39,7 @@ describe('Security log import workflow', () => {
 
   it('previews a local file, confirms import, and opens the saved dataset', async () => {
     const user = userEvent.setup();
-    render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><CybersecurityPage /></MemoryRouter>);
+    render(<MemoryRouter><CybersecurityPage /></MemoryRouter>);
     const file = new File([events.map((event) => event.raw).join('\n')], 'auth.log', { type: 'text/plain' });
     fireEvent.change(screen.getByLabelText('Security log file'), { target: { files: [file] } });
     await user.click(screen.getByRole('button', { name: 'Preview parse' }));

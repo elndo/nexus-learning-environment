@@ -27,7 +27,9 @@ interface ApiLab {
   estimated_minutes: number;
   summary: string;
   prerequisites: string[];
+  objectives: string[];
   software_requirements: string[];
+  starting_configuration: string[];
   trust_boundary: string;
   safety_note: string;
   ip_table: { device: string; role: string; iface: string; ip: string; notes: string }[];
@@ -35,7 +37,10 @@ interface ApiLab {
   troubleshooting: string[];
   reset_steps: string[];
   checklist: string[];
+  evidence_requirements: string[];
+  verification: string[];
   rubric: { criterion: string; weightPercent: number; description: string }[];
+  references: { label: string; url: string; verified?: string }[];
   screenshot_status: string;
   status: ContentStatus;
   template_files: string[];
@@ -149,7 +154,9 @@ export function LabsPage() {
       estimated_minutes: l.estimatedMinutes,
       summary: l.summary,
       prerequisites: l.prerequisites,
+      objectives: [l.summary],
       software_requirements: l.softwareRequirements,
+      starting_configuration: l.softwareRequirements,
       trust_boundary: l.trustBoundary,
       safety_note: l.safetyNote,
       ip_table: l.ipTable,
@@ -157,7 +164,10 @@ export function LabsPage() {
       troubleshooting: l.troubleshooting,
       reset_steps: l.resetSteps,
       checklist: l.checklist,
+      evidence_requirements: ['Simpan output relevan; hapus rahasia atau PII.'],
+      verification: l.steps.map((step) => step.expected),
       rubric: l.rubric,
+      references: [],
       screenshot_status: l.screenshotStatus,
       status: l.status,
       template_files: ['mikrotik-chr-lab-baseline.rsc', 'ubuntu-netplan-lab.yaml', 'sample-auth.log', 'switch-vlan-stp-baseline.txt', 'routing-static-ospf-baseline.txt'],
@@ -300,26 +310,32 @@ export function LabsPage() {
         </div>
 
         <div className="space-y-6">
-          <div className="space-y-3">
-            <ConceptualDiagram kind="isolated-lab" />
-            <div>
-              <h2 className="mb-2 text-sm font-semibold">Topologi Interaktif</h2>
-              <Suspense fallback={<div className="h-[340px] rounded-xl border border-nexus-border bg-nexus-bg" aria-label="Memuat topologi interaktif" />}>
-                <LabTopology devices={lab.ip_table} />
-              </Suspense>
-              <p className="mt-1 text-[11px] text-nexus-muted">Diagram konseptual dari tabel IP lab; geser node untuk mengeksplorasi. Hubungan node ditampilkan sebagai keterhubungan ke segmen lab.</p>
+          {lab.ip_table.length > 0 && (
+            <div className="space-y-3">
+              <ConceptualDiagram kind="isolated-lab" />
+              <div>
+                <h2 className="mb-2 text-sm font-semibold">Topologi Interaktif</h2>
+                <Suspense fallback={<div className="h-[340px] rounded-xl border border-nexus-border bg-nexus-bg" aria-label="Memuat topologi interaktif" />}>
+                  <LabTopology devices={lab.ip_table} />
+                </Suspense>
+                <p className="mt-1 text-[11px] text-nexus-muted">Diagram konseptual dari tabel IP lab; geser node untuk mengeksplorasi. Hubungan node ditampilkan sebagai keterhubungan ke segmen lab.</p>
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="grid gap-5 lg:grid-cols-2">
             <Card>
               <h2 className="mb-2 text-base font-semibold">Prerequisites &amp; Lab Files</h2>
+              <h3 className="mt-3 text-xs font-semibold uppercase text-nexus-muted">Learning objectives</h3>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-nexus-muted">{lab.objectives.map((item) => <li key={item}>{item}</li>)}</ul>
               <ul className="list-disc space-y-1 pl-5 text-sm text-nexus-muted">
                 {lab.prerequisites.map((p) => <li key={p}>{p}</li>)}
               </ul>
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {lab.software_requirements.map((s) => <Badge key={s} tone="accent">{s}</Badge>)}
               </div>
+              <h3 className="mt-4 text-xs font-semibold uppercase text-nexus-muted">Starting configuration / scenario</h3>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-nexus-muted">{lab.starting_configuration.map((item) => <li key={item}>{item}</li>)}</ul>
               <div className="mt-4 space-y-1.5 border-t border-nexus-border pt-3">
                 <div className="text-xs font-semibold text-nexus-muted">Download Config / Dataset Templates</div>
                 {lab.template_files.map((fname) => (
@@ -343,33 +359,48 @@ export function LabsPage() {
             </Card>
           </div>
 
-          <Card>
-            <h2 className="mb-3 text-base font-semibold">Tabel IP &amp; Peran Perangkat</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[540px] text-left text-sm">
-                <thead className="border-b border-nexus-border text-xs text-nexus-muted">
-                  <tr>
-                    <th className="py-2 pr-3">Device</th>
-                    <th className="py-2 pr-3">Role</th>
-                    <th className="py-2 pr-3">Interface</th>
-                    <th className="py-2 pr-3">IP Address</th>
-                    <th className="py-2">Notes</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-nexus-border/60 text-nexus-muted">
-                  {lab.ip_table.map((row) => (
-                    <tr key={`${row.device}-${row.iface}`}>
-                      <td className="py-2 pr-3 font-medium text-nexus-text">{row.device}</td>
-                      <td className="py-2 pr-3">{row.role}</td>
-                      <td className="py-2 pr-3 font-mono text-xs">{row.iface}</td>
-                      <td className="py-2 pr-3 font-mono text-xs text-sky-300">{row.ip}</td>
-                      <td className="py-2 text-xs">{row.notes}</td>
+          {lab.ip_table.length > 0 && (
+            <Card>
+              <h2 className="mb-3 text-base font-semibold">Tabel IP &amp; Peran Perangkat</h2>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[540px] text-left text-sm">
+                  <thead className="border-b border-nexus-border text-xs text-nexus-muted">
+                    <tr>
+                      <th className="py-2 pr-3">Device</th>
+                      <th className="py-2 pr-3">Role</th>
+                      <th className="py-2 pr-3">Interface</th>
+                      <th className="py-2 pr-3">IP Address</th>
+                      <th className="py-2">Notes</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
+                  </thead>
+                  <tbody className="divide-y divide-nexus-border/60 text-nexus-muted">
+                    {lab.ip_table.map((row) => (
+                      <tr key={`${row.device}-${row.iface}`}>
+                        <td className="py-2 pr-3 font-medium text-nexus-text">{row.device}</td>
+                        <td className="py-2 pr-3">{row.role}</td>
+                        <td className="py-2 pr-3 font-mono text-xs">{row.iface}</td>
+                        <td className="py-2 pr-3 font-mono text-xs text-sky-300">{row.ip}</td>
+                        <td className="py-2 text-xs">{row.notes}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          )}
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Card>
+              <h2 className="mb-2 text-base font-semibold">Evidence requirements &amp; verification</h2>
+              <ul className="list-disc space-y-1 pl-5 text-sm text-nexus-muted">{lab.evidence_requirements.map((item) => <li key={item}>{item}</li>)}</ul>
+              <h3 className="mt-4 text-xs font-semibold uppercase text-nexus-muted">Expected verification</h3>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-xs text-nexus-muted">{lab.verification.map((item) => <li key={item}>{item}</li>)}</ul>
+            </Card>
+            <Card>
+              <h2 className="mb-2 text-base font-semibold">References</h2>
+              {lab.references.length ? <ul className="space-y-2 text-sm">{lab.references.map((ref) => <li key={ref.url}><a href={ref.url} target="_blank" rel="noreferrer" className="text-sky-400 hover:underline">{ref.label}</a>{ref.verified && <span className="ml-2 text-xs text-nexus-muted">Verified {ref.verified}</span>}</li>)}</ul> : <p className="text-sm text-nexus-muted">References are listed in the lab template.</p>}
+            </Card>
+          </div>
 
           <Card>
             <h2 className="mb-3 text-base font-semibold">Langkah Praktikum</h2>

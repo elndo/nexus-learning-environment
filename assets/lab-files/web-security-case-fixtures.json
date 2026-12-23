@@ -1,0 +1,15 @@
+{
+  "dataset_id": "NEXUS-WEB-SECURITY-CASES-v1",
+  "synthetic": true,
+  "scope": "Read-only case cards for discussion; they are not an executable vulnerable application.",
+  "cases": [
+    {"id":"AUTH-01","topic":"authentication","expected":"Invalid credentials do not reveal which field was wrong; rate and recovery controls are documented."},
+    {"id":"AUTHZ-01","topic":"authorization","expected":"A second test identity cannot read or mutate the owner's object at the server boundary."},
+    {"id":"INPUT-01","topic":"input-validation","marker":"NEXUS-TEST-MARKER-<literal>","expected":"The marker is treated as data and rendered as literal text."},
+    {"id":"XSS-01","topic":"output-encoding","marker":"<script>training marker only</script>","expected":"The marker is displayed as encoded text; no script is executed."},
+    {"id":"SQL-01","topic":"query-safety","expected":"Static unsafe string concatenation is contrasted with a parameterized query; no live payload is submitted."},
+    {"id":"UPLOAD-01","topic":"file-upload","expected":"Extension, content, size, generated name, ownership and attachment behavior are checked using metadata only."},
+    {"id":"SESSION-01","topic":"session","expected":"Cookie flags, rotation, expiry, logout invalidation and CSRF state are compared with expected controls."},
+    {"id":"CONFIG-01","topic":"security-misconfiguration","expected":"Debug output, default routes, unnecessary exposure and secret placeholders are identified in a static snapshot."}
+  ]
+}

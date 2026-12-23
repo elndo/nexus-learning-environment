@@ -67,3 +67,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\check-env.ps1
 - Semua lab keamanan dan praktik ofensif dibatasi secara ketat pada lingkungan lab lokal yang terisolasi dan diotorisasi.
 - Jangan memindai atau menguji jaringan publik atau sistem pihak ketiga.
 - Soal latihan bersifat orisinal; tidak menyalin *exam dump*.
+
+## Phase 5 Cybersecurity Center
+
+Phase 5 menyediakan SOC triage persisten, incident response tujuh tahap, bounded import `auth.log`/RFC3164-style syslog dan NEXUS JSONL, OWASP Top 10:2025/WSTG v4.2 curriculum, serta 21 scoped security labs. Format impor, sumber curriculum, isolation guide, catalog lab, dan security audit ada di `docs/security/`.
+
+Jalankan `scripts/start-dev.ps1` untuk penggunaan lokal. Launcher menjalankan `alembic upgrade head` dan seed idempoten sebelum backend/frontend; migration Phase 5 bersifat additive. Untuk menjalankan manual dari `apps/backend`, jalankan `.venv\Scripts\python.exe -m alembic upgrade head` lalu `.venv\Scripts\python.exe -m app.seed`.

@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.config import REPO_ROOT
 from app.db.fts import rebuild_fts_index
 from app.security_curriculum import TOP10, make_top10_lesson, make_wstg_lesson
+from app.security_labs import LABS as SECURITY_LAB_DEFINITIONS, build_lab as build_security_lab
 from app.db.models import (
     CareerTicket,
     CertificationBlueprint,
@@ -646,6 +647,51 @@ def seed_all(db: Session) -> dict[str, int]:
                 ("D", "T1486 — Data Encrypted for Impact", False, "T1486 merujuk pada ransomware."),
             ],
         },
+        {
+            "code": "Q-OWASP-A01",
+            "objective_code": "SEC-WEB-A01",
+            "difficulty": "Intermediate",
+            "prompt": "Which check best validates object-level authorization in a local two-user fixture?",
+            "explanation_correct": "Compare owner and non-owner requests for the same object at the server API and verify denial does not disclose protected data.",
+            "reference_note": "OWASP Top 10:2025 A01; NEXUS local fixture only.",
+            "options": [("A", "Hide the link in the frontend", False, "Client visibility is not server authorization."), ("B", "Compare owner and non-owner API decisions for the same object", True, "The server must enforce ownership."), ("C", "Use an unpredictable object ID only", False, "Opaque IDs do not replace authorization."), ("D", "Test a public website without permission", False, "Testing must stay in authorized scope.")],
+        },
+        {
+            "code": "Q-OWASP-A05",
+            "objective_code": "SEC-WEB-A05",
+            "difficulty": "Intermediate",
+            "prompt": "What is the safest way to demonstrate SQL injection defenses in NEXUS?",
+            "explanation_correct": "Use the supplied static code-review fixture to compare query string construction with a parameterized API; do not send payloads to a live target.",
+            "reference_note": "OWASP Top 10:2025 A05; local code fixture.",
+            "options": [("A", "Send a payload to a public service", False, "External targets require explicit authorization and are out of scope."), ("B", "Review static unsafe and parameterized snippets", True, "This demonstrates the trust boundary without live exploitation."), ("C", "Disable database validation", False, "That removes a defense."), ("D", "Assume an error proves exploitable injection", False, "An error alone is not proof.")],
+        },
+        {
+            "code": "Q-OWASP-A07",
+            "objective_code": "SEC-WEB-A07",
+            "difficulty": "Beginner",
+            "prompt": "Which evidence is appropriate for an authentication tabletop lab?",
+            "explanation_correct": "A synthetic state matrix can document expected and observed fixture behavior without using real credentials.",
+            "reference_note": "OWASP Top 10:2025 A07; WSTG v4.2 Authentication Testing.",
+            "options": [("A", "A learner's real password", False, "Real secrets must not be used as evidence."), ("B", "Synthetic fixture state matrix with no credential guessing", True, "It is scoped and privacy-safe."), ("C", "A brute-force run against a live login", False, "Not authorized by this lab."), ("D", "A screenshot without context", False, "Evidence needs source and expected behavior.")],
+        },
+        {
+            "code": "Q-OWASP-A09",
+            "objective_code": "SEC-BLUE-A09",
+            "difficulty": "Intermediate",
+            "prompt": "Does an alert from a synthetic failed-login burst prove account compromise?",
+            "explanation_correct": "No. It is an investigative lead; corroborate with related events and preserve uncertainty in the triage decision.",
+            "reference_note": "OWASP Top 10:2025 A09; NEXUS synthetic log dataset.",
+            "options": [("A", "Yes, any alert proves compromise", False, "An alert is not a verified incident by itself."), ("B", "No, investigate correlated evidence and record confidence", True, "This avoids overclaiming from one signal."), ("C", "No, delete the event", False, "Preserve evidence and document analysis."), ("D", "Yes, if the IP looks unfamiliar", False, "Novelty alone is not confirmation.")],
+        },
+        {
+            "code": "Q-WSTG-SCOPE",
+            "objective_code": "SEC-WEB-WSTG",
+            "difficulty": "Beginner",
+            "prompt": "When can a WSTG checklist item be recorded as a security finding?",
+            "explanation_correct": "Only after an authorized in-scope test produces recorded, reproducible evidence; selecting a checklist item is not a finding.",
+            "reference_note": "OWASP WSTG v4.2; versioned test guidance.",
+            "options": [("A", "As soon as the category is selected", False, "Selection is planning, not observation."), ("B", "After authorized test evidence and expected behavior are recorded", True, "Finding claims need evidence and scope."), ("C", "After trying any public target", False, "Public targets without permission are out of scope."), ("D", "When a tool reports a warning", False, "Tool output requires validation and context.")],
+        },
     ]
     q_objs: list[Question] = []
     for qd in qdefs:
@@ -869,10 +915,24 @@ def seed_all(db: Session) -> dict[str, int]:
             "mitre_techniques": [],
             "is_isolated_security_lab": False,
         })
+    lab_defs.extend(build_security_lab(definition) for definition in SECURITY_LAB_DEFINITIONS)
+
+    def lab_references(ld: dict) -> list[dict[str, str]]:
+        if ld.get("references"):
+            return ld["references"]
+        if ld["domain"] == "Cybersecurity" or ld.get("is_isolated_security_lab"):
+            return [
+                {"label": "NIST SP 800-61 Rev. 3", "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final", "verified": "2026-12-23"},
+                {"label": "MITRE ATT&CK", "url": "https://attack.mitre.org/", "verified": "2026-12-23"},
+            ]
+        if ld["domain"] == "Linux & Infrastructure":
+            return [{"label": "Ubuntu Server Documentation", "url": "https://documentation.ubuntu.com/server/", "verified": "2026-12-23"}]
+        return [{"label": "Cisco CCNA Exam Topics", "url": "https://learningnetwork.cisco.com/s/ccna-exam-topics", "verified": "2026-12-23"}]
+
     for ld in lab_defs:
-        if not db.query(Lab).filter(Lab.lab_code == ld["lab_code"]).first():
-            db.add(
-                Lab(
+        lab = db.query(Lab).filter(Lab.lab_code == ld["lab_code"]).first()
+        if lab is None:
+            lab = Lab(
                     lab_code=ld["lab_code"],
                     slug=ld["slug"],
                     title=ld["title"],
@@ -881,7 +941,9 @@ def seed_all(db: Session) -> dict[str, int]:
                     estimated_minutes=ld["estimated_minutes"],
                     summary=ld["summary"],
                     prerequisites_json=json.dumps(ld["prerequisites"], ensure_ascii=False),
+                    objectives_json=json.dumps(ld.get("objectives", [ld["summary"]]), ensure_ascii=False),
                     software_requirements_json=json.dumps(ld["software_requirements"], ensure_ascii=False),
+                    starting_configuration_json=json.dumps(ld.get("starting_configuration", ld["software_requirements"]), ensure_ascii=False),
                     diagram_kind=ld["diagram_kind"],
                     ip_table_json=json.dumps(ld["ip_table"], ensure_ascii=False),
                     trust_boundary=ld["trust_boundary"],
@@ -890,13 +952,28 @@ def seed_all(db: Session) -> dict[str, int]:
                     troubleshooting_json=json.dumps(ld["troubleshooting"], ensure_ascii=False),
                     reset_steps_json=json.dumps(ld["reset_steps"], ensure_ascii=False),
                     checklist_json=json.dumps(ld["checklist"], ensure_ascii=False),
+                    evidence_requirements_json=json.dumps(ld.get("evidence_requirements", ["Simpan output yang relevan dan hilangkan rahasia/PII."]), ensure_ascii=False),
+                    verification_json=json.dumps(ld.get("verification", [step.get("expected", "") for step in ld["steps"]]), ensure_ascii=False),
                     rubric_json=json.dumps(ld["rubric"], ensure_ascii=False),
+                    references_json=json.dumps(lab_references(ld), ensure_ascii=False),
                     mitre_techniques_json=json.dumps(ld["mitre_techniques"], ensure_ascii=False),
                     is_isolated_security_lab=ld["is_isolated_security_lab"],
                     screenshot_status="Screenshot belum tersedia — unggah bukti nyata saat menjalankan lab.",
                     status="verified",
                 )
-            )
+            db.add(lab)
+        else:
+            # Additive content refresh fills newly introduced metadata only; preserve edited content.
+            defaults = {
+                "objectives_json": ld.get("objectives", [ld["summary"]]),
+                "starting_configuration_json": ld.get("starting_configuration", ld["software_requirements"]),
+                "evidence_requirements_json": ld.get("evidence_requirements", ["Simpan output yang relevan dan hilangkan rahasia/PII."]),
+                "verification_json": ld.get("verification", [step.get("expected", "") for step in ld["steps"]]),
+                "references_json": lab_references(ld),
+            }
+            for field, value in defaults.items():
+                if getattr(lab, field) in (None, "", "[]"):
+                    setattr(lab, field, json.dumps(value, ensure_ascii=False))
     db.commit()
 
     # Career simulation tickets
@@ -980,6 +1057,10 @@ def seed_all(db: Session) -> dict[str, int]:
         ("vlan-switching", "Network Engineering", "VLAN & 802.1Q Trunking", "Network Engineer / NOC", "Segmentasi L2, trunking, dan troubleshooting switch.", "NET-2"),
         ("linux-ops", "Linux & Infrastructure", "Linux systemd, Logs & SSH", "IT Infrastructure", "Pengelolaan daemon, journald, dan hardening SSH.", "LNX-"),
         ("soc-triage", "Cybersecurity", "SOC Alert Triage & IR", "SOC / Blue Team", "Analisis log, MITRE ATT&CK, dan containment.", "SEC-"),
+        ("blue-team-analysis", "Blue Team", "Security Monitoring & Detection", "SOC Analyst", "Auth-log triage, event correlation, incident investigation, and detection quality.", "SEC-BLUE"),
+        ("network-security", "Network Security", "Network Security Assessment", "Network Security Engineer", "Firewall policy, segmentation, service exposure, and traffic analysis.", "SEC-NET"),
+        ("web-app-security", "Web Application Security", "Web Application Security Testing", "Application Security Analyst", "Authorized authentication, authorization, input, session, and configuration review.", "SEC-WEB"),
+        ("vulnerability-management", "Vulnerability Management", "Vulnerability Lifecycle Management", "Vulnerability Analyst", "Asset validation, severity, prioritization, remediation, and retest.", "SEC-VULN"),
     ]
     for slug, dom, name, role, desc, prefix in skills:
         if not db.query(Skill).filter(Skill.slug == slug).first():

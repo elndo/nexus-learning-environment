@@ -3,6 +3,16 @@ $ErrorActionPreference = "Stop"
 $RepoRoot = Resolve-Path "$PSScriptRoot\.."
 
 Write-Host "Starting NEXUS Backend on http://127.0.0.1:8000 ..." -ForegroundColor Cyan
+$PythonExe = "$RepoRoot\apps\backend\.venv\Scripts\python.exe"
+if (!(Test-Path -LiteralPath $PythonExe)) {
+    throw "Backend virtual environment not found: $PythonExe"
+}
+Write-Host "Applying additive database migrations and refreshing idempotent local content..." -ForegroundColor DarkCyan
+& $PythonExe -m alembic upgrade head
+if ($LASTEXITCODE -ne 0) { throw "Alembic upgrade failed with exit code $LASTEXITCODE" }
+& $PythonExe -m app.seed
+if ($LASTEXITCODE -ne 0) { throw "NEXUS seed failed with exit code $LASTEXITCODE" }
+
 $backendProc = Start-Process -FilePath "$RepoRoot\apps\backend\.venv\Scripts\python.exe" `
     -ArgumentList "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000" `
     -WorkingDirectory "$RepoRoot\apps\backend" `
