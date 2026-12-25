@@ -168,3 +168,11 @@ Phase 5 remains open: security lab completeness/evidence workflow and assessment
 
 ### Batasan Evaluasi Phase 6A
 - Penilaian otomatis laporan tiket menggunakan heuristik (kecocokan kata kunci teknis 40%, checklist 30%, kelengkapan panjang teks 30%). Skor ini hanya indikasi formatif, tidak memverifikasi eksekusi perintah pada perangkat jaringan nyata.
+
+## Phase 6B — SOC Analyst & System Administrator Simulation (2026-12-25)
+
+| Check | Command | Actual Result | Status |
+| --- | --- | --- | --- |
+| Empty DB migration | `alembic upgrade head && alembic check` | Upgrade sampai `6b1000000001` (`add career_attempt_evidence`) sukses pada DB kosong, tanpa drift. | PASS |
+| Backend full suite | `pytest -v -p no:cacheprovider` | 40/40 passed (`72.51s`), termasuk `test_phase6b_soc_sysadmin.py` (SOC Analyst, SysAdmin, evidence linking, cross-user rejection). | PASS |
+| Frontend quality & tests | `typecheck && lint && test && build` | Zero errors, Vitest 12/12 passed, Vite build `index-BudJM-23.js` (`364.33 kB`, gzip `106.77 kB`). | PASS |

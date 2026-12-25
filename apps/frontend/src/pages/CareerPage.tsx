@@ -25,6 +25,19 @@ interface ApiTicketSummary {
   submitted_at?: string | null;
 }
 
+interface EvidenceLinkItem {
+  id: number;
+  source_type: string;
+  source_id: string;
+  label: string;
+}
+
+interface EvidenceOptions {
+  security_triages: { source_id: string; label: string }[];
+  incidents: { source_id: string; label: string }[];
+  lab_evidence: { source_id: string; label: string }[];
+}
+
 interface ApiAttempt {
   id: number;
   status: string;
@@ -33,6 +46,7 @@ interface ApiAttempt {
   rubric_scores: Record<string, number>;
   total_score: number | null;
   feedback: string;
+  evidence_links?: EvidenceLinkItem[];
   started_at: string | null;
   submitted_at: string | null;
 }
@@ -72,6 +86,8 @@ export function CareerPage() {
   const [statusMsg, setStatusMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [evOptions, setEvOptions] = useState<EvidenceOptions | null>(null);
+  const [selectedEvRef, setSelectedEvRef] = useState('');
 
   const loadTickets = useCallback(async () => {
     if (!backendOnline) {
@@ -154,6 +170,38 @@ export function CareerPage() {
   useEffect(() => {
     void loadHistory();
   }, [loadHistory]);
+
+  useEffect(() => {
+    if (!backendOnline || !userId) {
+      setEvOptions(null);
+      return;
+    }
+    apiRequest<EvidenceOptions>('/api/career/evidence-options')
+      .then(setEvOptions)
+      .catch(() => setEvOptions(null));
+  }, [backendOnline, userId]);
+
+  async function handleLinkEvidence() {
+    if (!detail || !selectedEvRef) return;
+    const [source_type, source_id] = selectedEvRef.split(':');
+    if (!source_type || !source_id) return;
+    setErrorMsg('');
+    setStatusMsg('');
+    setBusy(true);
+    try {
+      await apiRequest(`/api/career/tickets/${encodeURIComponent(detail.ticket_code)}/evidence-link`, {
+        method: 'POST',
+        body: JSON.stringify({ source_type, source_id }),
+      });
+      await loadDetail(detail.ticket_code);
+      setSelectedEvRef('');
+      setStatusMsg('Evidence berhasil ditautkan ke tiket.');
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.message : 'Gagal menautkan evidence.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   const roles = ['ALL', ...Array.from(new Set(tickets.map((t) => t.role_track)))];
   const visibleTickets = tickets.filter((t) => roleFilter === 'ALL' || t.role_track === roleFilter);
@@ -331,6 +379,56 @@ export function CareerPage() {
                 ))}
               </div>
             </div>
+
+            {backendOnline && user && (
+              <div className="mt-4 rounded-lg border border-nexus-border bg-nexus-bg/60 p-3">
+                <div className="mb-2 text-xs font-semibold text-nexus-muted">
+                  Tautkan Evidence / Triage / Incident Milik Anda
+                </div>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <select
+                    aria-label="Pilih evidence milik Anda"
+                    value={selectedEvRef}
+                    onChange={(e) => setSelectedEvRef(e.target.value)}
+                    className="flex-1 rounded-lg border border-nexus-border bg-nexus-surface px-2.5 py-1.5 text-xs text-nexus-text"
+                  >
+                    <option value="">-- Pilih Triage, Incident, atau Lab Evidence --</option>
+                    {evOptions?.security_triages.map((o) => (
+                      <option key={`st-${o.source_id}`} value={`security_triage:${o.source_id}`}>
+                        {o.label}
+                      </option>
+                    ))}
+                    {evOptions?.incidents.map((o) => (
+                      <option key={`inc-${o.source_id}`} value={`incident:${o.source_id}`}>
+                        {o.label}
+                      </option>
+                    ))}
+                    {evOptions?.lab_evidence.map((o) => (
+                      <option key={`le-${o.source_id}`} value={`lab_evidence:${o.source_id}`}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={busy || !selectedEvRef}
+                    onClick={() => void handleLinkEvidence()}
+                  >
+                    Tautkan
+                  </Button>
+                </div>
+                {(detail.attempt?.evidence_links?.length ?? 0) > 0 && (
+                  <ul className="mt-2 space-y-1 text-xs text-sky-200">
+                    {detail.attempt?.evidence_links?.map((lnk) => (
+                      <li key={lnk.id} className="font-mono">
+                        • [{lnk.source_type}] {lnk.label}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
 
             <form onSubmit={(e) => void handleSubmitResolution(e)} className="mt-5 space-y-3 border-t border-nexus-border pt-4">
               <label htmlFor="incident-report" className="block text-sm font-semibold">

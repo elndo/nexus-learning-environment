@@ -1,7 +1,7 @@
 # PROJECT STATUS — NEXUS
 
 **Terakhir diperbarui:** 2026-12-25
-**Fase Aktif:** Phase 6 — Career Simulation & Analytics (Phase 6A selesai, menuju Phase 6B)
+**Fase Aktif:** Phase 6 — Career Simulation & Analytics (Phase 6B selesai, menuju Phase 6C)
 
 ## Ringkasan Progres Fase
 
@@ -13,7 +13,7 @@
 | Phase 3 | Learning & Assessment Engine | **DONE** | Commit Phase 3 | Progress/notes/bookmarks API, FTS5 global search UI, question bank, timed exam immutable snapshots, CCNA v1.1/v2.0 verified (Feb 2/3, 2027). Pytest 6/6 & Vitest 4/4 PASS. |
 | Phase 4 | Virtual Lab Center | **DONE** | `7e61d53` | 10 lab; file per lab; React Flow schematic interaktif; CIDR/VLSM; checklist/rubric; evidence API. Backend 11/11, frontend Vitest 4/4, typecheck/lint/build PASS. |
 | Phase 5 | Cybersecurity Center | **DONE** | `f9b6e3c` | User-scoped SOC triage + 7-stage IR; bounded log import; OWASP Top 10:2025/WSTG v4.2 lessons; 21 authored security labs; safe fixtures; Question Bank/Exam and Skill Matrix integration. Additive migrations through `a146bf80dc3a`. Backend 37/37, frontend 11/11; quality checks and audit pass. |
-| Phase 6 | Career Simulation & Analytics | **IN PROGRESS (6A DONE)** | Commit Phase 6A | Phase 6A (NOC & Network Engineer ticket flow, draft/submit/history, CSRF, SkillAssessment mapping, heuristic limitation note, CareerPage API wiring) selesai. Backend 39/39, frontend 12/12 PASS. Berikutnya: Phase 6B (SOC & SysAdmin). |
+| Phase 6 | Career Simulation & Analytics | **IN PROGRESS (6B DONE)** | Commit Phase 6B | Phase 6A (NOC & NE) dan 6B (SOC Analyst `SOC-2110` & SysAdmin `SYS-3042`, user-owned evidence linking `6b1000000001`) selesai. Backend 40/40, frontend 12/12, Alembic check clean. Berikutnya: Phase 6C (Skill Matrix history/gap/rekomendasi). |
 | Phase 7 | Integration, Offline & Final QA | PENDING | — | PWA, explicit offline packs, local HTTPS plan, backup/restore, security review, E2E QA. |
 
 ## Environment Aktual (Terverifikasi 2026-12-22)

@@ -753,6 +753,21 @@ class ScenarioAttempt(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
 
+class CareerAttemptEvidence(Base):
+    __tablename__ = "career_attempt_evidence"
+    __table_args__ = (
+        UniqueConstraint("attempt_id", "source_type", "source_id", name="uq_career_attempt_ev_link"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    attempt_id: Mapped[int] = mapped_column(ForeignKey("scenario_attempts.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    source_type: Mapped[str] = mapped_column(String(32), nullable=False)  # security_triage | incident | lab_evidence
+    source_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    label: Mapped[str] = mapped_column(String(240), default="", nullable=False)
+    linked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
 class Skill(Base):
     __tablename__ = "skills"
 

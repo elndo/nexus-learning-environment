@@ -1,11 +1,14 @@
-﻿# NEXUS — NEXT SESSION
+# NEXUS — NEXT SESSION
 
-**Phase 6A checkpoint:** Selesai (2026-12-25). Backend 39/39, Frontend Vitest 12/12, typecheck/lint/build PASS.
+**Phase 6B checkpoint:** Selesai (2026-12-25). Backend 40/40, Frontend Vitest 12/12, Alembic `6b1000000001` clean.
 
-## Langkah Berikutnya — Phase 6B (SOC Analyst & System Administrator Career Simulation)
-1. Audit tiket `SOC` & `IT Infrastructure` / `System Administrator` di `seed.py` dan `career.py`, lengkapi skenario realistis serta dukung lampiran/tautan evidence terotorisasi milik pengguna.
-2. Pastikan SLA/priority, workflow investigasi, draft, submit, riwayat, dan Skill Matrix mapping untuk SOC Analyst & System Administrator teruji penuh (backend + frontend Vitest).
-3. Lanjutkan berurutan ke Phase 6C (Skill Matrix history/gap/rekomendasi), Phase 6D (PCAP/Nmap XML + Resource Library + Content Admin), Phase 7A–7C, dan Final QA.
+## Langkah Berikutnya — Phase 6C (Skill Matrix, Histori Skor, Gap & Rekomendasi)
+1. Audit `GET /api/skills` dan `SkillsPage.tsx` saat ini; perluas agar menampilkan:
+   - Skor terhitung hanya dari assessment & evidence valid (exam objective, lab rubric, career ticket — tidak pernah dari membuka lesson saja).
+   - Histori skor per skill (`assessments` timeline), detail evidence, gap kompetensi, serta rekomendasi lesson/lab/tiket spesifik dari DB.
+   - Ekspor portofolio evidence JSON milik pengguna (terisolasi per user).
+2. Tambahkan test backend & frontend Vitest untuk Skill Matrix, gap & rekomendasi, dan ekspor portofolio.
+3. Lanjutkan ke Phase 6D, 7A, 7B, 7C, dan Final QA.
 
 ## Final Phase 5 result
 - Bounded UTF-8 auth.log/RFC3164-style syslog and NEXUS JSONL import with preview/history/detail/export, owner isolation and SOC triage connection. Supported formats and timestamp assumption are in `docs/security/LOG_IMPORT_FORMAT_SUPPORT.md`.

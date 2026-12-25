@@ -11,7 +11,17 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.deps import client_ip, get_current_user, get_optional_user, log_audit, verify_csrf
-from app.db.models import CareerTicket, ScenarioAttempt, Skill, SkillAssessment, User
+from app.db.models import (
+    CareerAttemptEvidence,
+    CareerTicket,
+    Incident,
+    LabEvidence,
+    ScenarioAttempt,
+    SecurityTriage,
+    Skill,
+    SkillAssessment,
+    User,
+)
 from app.db.session import get_db
 
 router = APIRouter(prefix="/api/career", tags=["career"])
@@ -74,6 +84,11 @@ class SubmitAttemptRequest(BaseModel):
     checklist: Dict[str, bool] = Field(default_factory=dict)
 
 
+class EvidenceLinkRequest(BaseModel):
+    source_type: str = Field(pattern=r"^(security_triage|incident|lab_evidence)$")
+    source_id: str = Field(min_length=1, max_length=64)
+
+
 class AttemptResponse(BaseModel):
     id: int
     ticket_code: str
@@ -122,7 +137,13 @@ def parse_json_dict(raw: str) -> Dict[str, Any]:
     return {}
 
 
-def _serialize_attempt_dict(att: ScenarioAttempt) -> Dict[str, Any]:
+def _serialize_attempt_dict(db: Session, att: ScenarioAttempt) -> Dict[str, Any]:
+    links = (
+        db.query(CareerAttemptEvidence)
+        .filter(CareerAttemptEvidence.attempt_id == att.id)
+        .order_by(CareerAttemptEvidence.id)
+        .all()
+    )
     return {
         "id": att.id,
         "status": att.status,
@@ -131,6 +152,16 @@ def _serialize_attempt_dict(att: ScenarioAttempt) -> Dict[str, Any]:
         "rubric_scores": parse_json_dict(att.rubric_scores_json),
         "total_score": att.total_score,
         "feedback": att.feedback,
+        "evidence_links": [
+            {
+                "id": lnk.id,
+                "source_type": lnk.source_type,
+                "source_id": lnk.source_id,
+                "label": lnk.label,
+                "linked_at": lnk.linked_at.isoformat() if lnk.linked_at else None,
+            }
+            for lnk in links
+        ],
         "started_at": att.started_at.isoformat() if att.started_at else None,
         "submitted_at": att.submitted_at.isoformat() if att.submitted_at else None,
     }
@@ -271,7 +302,7 @@ def get_ticket_detail(
             .first()
         )
         if att:
-            att_dict = _serialize_attempt_dict(att)
+            att_dict = _serialize_attempt_dict(db, att)
 
     return TicketDetailResponse(
         id=ticket.id,
@@ -362,6 +393,158 @@ def save_draft_attempt(
         started_at=att.started_at.isoformat() if att.started_at else "",
         submitted_at=att.submitted_at.isoformat() if att.submitted_at else None,
     )
+
+
+@router.get("/evidence-options")
+def list_user_evidence_options(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, List[Dict[str, Any]]]:
+    """List only the current user's owned triages, incidents, and lab evidence for linking."""
+    triages = (
+        db.query(SecurityTriage)
+        .filter(SecurityTriage.user_id == current_user.id)
+        .order_by(SecurityTriage.id.desc())
+        .limit(20)
+        .all()
+    )
+    incidents = (
+        db.query(Incident)
+        .filter(Incident.user_id == current_user.id)
+        .order_by(Incident.id.desc())
+        .limit(20)
+        .all()
+    )
+    lab_ev = (
+        db.query(LabEvidence)
+        .filter(LabEvidence.user_id == current_user.id)
+        .order_by(LabEvidence.id.desc())
+        .limit(20)
+        .all()
+    )
+    return {
+        "security_triages": [
+            {"source_id": str(t.id), "label": f"Triage #{t.id}: {t.dataset_code} ({t.severity})"} for t in triages
+        ],
+        "incidents": [
+            {"source_id": str(i.id), "label": f"Incident {i.incident_code}: {i.title} ({i.current_stage})"}
+            for i in incidents
+        ],
+        "lab_evidence": [
+            {"source_id": str(e.id), "label": f"Evidence #{e.id}: {e.original_filename}"} for e in lab_ev
+        ],
+    }
+
+
+@router.post(
+    "/tickets/{ticket_code}/evidence-link",
+    dependencies=[Depends(verify_csrf)],
+)
+def link_evidence_to_ticket(
+    ticket_code: str,
+    req: EvidenceLinkRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    """Attach user-owned triage, incident, or lab evidence to a career ticket attempt."""
+    ticket = (
+        db.query(CareerTicket)
+        .filter(CareerTicket.ticket_code == ticket_code, CareerTicket.status == "published")
+        .first()
+    )
+    if not ticket:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket tidak ditemukan.")
+
+    try:
+        numeric_id = int(req.source_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="ID evidence tidak valid.") from exc
+
+    label = ""
+    if req.source_type == "security_triage":
+        rec = (
+            db.query(SecurityTriage)
+            .filter(SecurityTriage.id == numeric_id, SecurityTriage.user_id == current_user.id)
+            .first()
+        )
+        if not rec:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="SOC triage tidak ditemukan atau bukan milik Anda.")
+        label = f"Triage #{rec.id}: {rec.dataset_code} ({rec.severity})"
+    elif req.source_type == "incident":
+        rec = (
+            db.query(Incident)
+            .filter(Incident.id == numeric_id, Incident.user_id == current_user.id)
+            .first()
+        )
+        if not rec:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident tidak ditemukan atau bukan milik Anda.")
+        label = f"Incident {rec.incident_code}: {rec.title} ({rec.current_stage})"
+    else:
+        rec = (
+            db.query(LabEvidence)
+            .filter(LabEvidence.id == numeric_id, LabEvidence.user_id == current_user.id)
+            .first()
+        )
+        if not rec:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lab evidence tidak ditemukan atau bukan milik Anda.")
+        label = f"Evidence #{rec.id}: {rec.original_filename}"
+
+    now = datetime.now(timezone.utc)
+    att = (
+        db.query(ScenarioAttempt)
+        .filter(ScenarioAttempt.ticket_id == ticket.id, ScenarioAttempt.user_id == current_user.id)
+        .first()
+    )
+    if not att:
+        att = ScenarioAttempt(
+            ticket_id=ticket.id,
+            user_id=current_user.id,
+            status="in_progress",
+            report_markdown="",
+            checklist_json="{}",
+            started_at=now,
+        )
+        db.add(att)
+        db.commit()
+        db.refresh(att)
+
+    existing = (
+        db.query(CareerAttemptEvidence)
+        .filter(
+            CareerAttemptEvidence.attempt_id == att.id,
+            CareerAttemptEvidence.source_type == req.source_type,
+            CareerAttemptEvidence.source_id == req.source_id,
+        )
+        .first()
+    )
+    if not existing:
+        existing = CareerAttemptEvidence(
+            attempt_id=att.id,
+            user_id=current_user.id,
+            source_type=req.source_type,
+            source_id=req.source_id,
+            label=label[:240],
+        )
+        db.add(existing)
+        db.commit()
+        db.refresh(existing)
+
+    log_audit(
+        db,
+        action="career.evidence_linked",
+        actor_user_id=current_user.id,
+        resource_type="career_ticket",
+        resource_id=ticket.ticket_code,
+        metadata={"source_type": req.source_type, "source_id": req.source_id},
+        ip_address=client_ip(request),
+    )
+    return {
+        "id": existing.id,
+        "source_type": existing.source_type,
+        "source_id": existing.source_id,
+        "label": existing.label,
+    }
 
 
 @router.post(
@@ -485,3 +668,155 @@ def submit_attempt(
         started_at=att.started_at.isoformat() if att.started_at else "",
         submitted_at=att.submitted_at.isoformat() if att.submitted_at else None,
     )
+
+
+@router.get("/evidence-options")
+def list_user_evidence_options(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, List[Dict[str, Any]]]:
+    """List only the current user's owned triages, incidents, and lab evidence for linking."""
+    triages = (
+        db.query(SecurityTriage)
+        .filter(SecurityTriage.user_id == current_user.id)
+        .order_by(SecurityTriage.id.desc())
+        .limit(20)
+        .all()
+    )
+    incidents = (
+        db.query(Incident)
+        .filter(Incident.user_id == current_user.id)
+        .order_by(Incident.id.desc())
+        .limit(20)
+        .all()
+    )
+    lab_ev = (
+        db.query(LabEvidence)
+        .filter(LabEvidence.user_id == current_user.id)
+        .order_by(LabEvidence.id.desc())
+        .limit(20)
+        .all()
+    )
+    return {
+        "security_triages": [
+            {"source_id": str(t.id), "label": f"Triage #{t.id}: {t.dataset_code} ({t.severity})"} for t in triages
+        ],
+        "incidents": [
+            {"source_id": str(i.id), "label": f"Incident {i.incident_code}: {i.title} ({i.current_stage})"}
+            for i in incidents
+        ],
+        "lab_evidence": [
+            {"source_id": str(e.id), "label": f"Evidence #{e.id}: {e.original_filename}"} for e in lab_ev
+        ],
+    }
+
+
+@router.post(
+    "/tickets/{ticket_code}/evidence-link",
+    dependencies=[Depends(verify_csrf)],
+)
+def link_evidence_to_ticket(
+    ticket_code: str,
+    req: EvidenceLinkRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
+    """Attach user-owned triage, incident, or lab evidence to a career ticket attempt."""
+    ticket = (
+        db.query(CareerTicket)
+        .filter(CareerTicket.ticket_code == ticket_code, CareerTicket.status == "published")
+        .first()
+    )
+    if not ticket:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Ticket tidak ditemukan.")
+
+    try:
+        numeric_id = int(req.source_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="ID evidence tidak valid.") from exc
+
+    label = ""
+    if req.source_type == "security_triage":
+        rec = (
+            db.query(SecurityTriage)
+            .filter(SecurityTriage.id == numeric_id, SecurityTriage.user_id == current_user.id)
+            .first()
+        )
+        if not rec:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="SOC triage tidak ditemukan atau bukan milik Anda.")
+        label = f"Triage #{rec.id}: {rec.dataset_code} ({rec.severity})"
+    elif req.source_type == "incident":
+        rec = (
+            db.query(Incident)
+            .filter(Incident.id == numeric_id, Incident.user_id == current_user.id)
+            .first()
+        )
+        if not rec:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident tidak ditemukan atau bukan milik Anda.")
+        label = f"Incident {rec.incident_code}: {rec.title} ({rec.current_stage})"
+    else:
+        rec = (
+            db.query(LabEvidence)
+            .filter(LabEvidence.id == numeric_id, LabEvidence.user_id == current_user.id)
+            .first()
+        )
+        if not rec:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Lab evidence tidak ditemukan atau bukan milik Anda.")
+        label = f"Evidence #{rec.id}: {rec.original_filename}"
+
+    now = datetime.now(timezone.utc)
+    att = (
+        db.query(ScenarioAttempt)
+        .filter(ScenarioAttempt.ticket_id == ticket.id, ScenarioAttempt.user_id == current_user.id)
+        .first()
+    )
+    if not att:
+        att = ScenarioAttempt(
+            ticket_id=ticket.id,
+            user_id=current_user.id,
+            status="in_progress",
+            report_markdown="",
+            checklist_json="{}",
+            started_at=now,
+        )
+        db.add(att)
+        db.commit()
+        db.refresh(att)
+
+    existing = (
+        db.query(CareerAttemptEvidence)
+        .filter(
+            CareerAttemptEvidence.attempt_id == att.id,
+            CareerAttemptEvidence.source_type == req.source_type,
+            CareerAttemptEvidence.source_id == req.source_id,
+        )
+        .first()
+    )
+    if not existing:
+        existing = CareerAttemptEvidence(
+            attempt_id=att.id,
+            user_id=current_user.id,
+            source_type=req.source_type,
+            source_id=req.source_id,
+            label=label[:240],
+        )
+        db.add(existing)
+        db.commit()
+        db.refresh(existing)
+
+    log_audit(
+        db,
+        action="career.evidence_linked",
+        actor_user_id=current_user.id,
+        resource_type="career_ticket",
+        resource_id=ticket.ticket_code,
+        metadata={"source_type": req.source_type, "source_id": req.source_id},
+        ip_address=client_ip(request),
+    )
+    return {
+        "id": existing.id,
+        "source_type": existing.source_type,
+        "source_id": existing.source_id,
+        "label": existing.label,
+    }

@@ -2,6 +2,13 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.6.0-alpha.2] - 2026-12-25 (Phase 6B — SOC Analyst & System Administrator Simulation)
+### Added
+- Skenario tiket `SOC-2110` (`SOC Analyst`) dan `SYS-3042` (`System Administrator`) di `seed.py`.
+- Model `CareerAttemptEvidence` dan migrasi aditif Alembic `6b1000000001_add_career_attempt_evidence.py`.
+- Endpoint `/api/career/evidence-options` dan `POST /api/career/tickets/{ticket_code}/evidence-link` dengan validasi kepemilikan ketat (SOC triage, incident, dan lab evidence milik pengguna) serta UI penautan evidence di `CareerPage.tsx`.
+- Integration test `tests/test_phase6b_soc_sysadmin.py` untuk alur SOC/SysAdmin, evidence linking, dan penolakan cross-user hijacking.
+
 ## [0.6.0-alpha.1] - 2026-12-25 (Phase 6A — Career Simulation: NOC & Network Engineer)
 ### Fixed & Added
 - Memperbaiki implementasi awal `app/api/routes/career.py` (import `get_db`, `get_optional_user`, proteksi `verify_csrf`, audit log, pemetaan `Skill.slug` ke slug aktual `ipv4-subnetting`/`vlan-switching`/`linux-ops`/`soc-triage`, dan penghapusan duplikat import di `main.py`).

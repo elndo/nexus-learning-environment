@@ -1030,6 +1030,32 @@ def seed_all(db: Session) -> dict[str, int]:
             "rubric": ["Mapping MITRE T1110 tepat", "Bukti log & timeline lengkap", "Rekomendasi key-only/firewall terukur"],
             "keywords": ["t1110", "brute force", "true positive", "containment", "ssh"],
         },
+        {
+            "ticket_code": "SOC-2110",
+            "role_track": "SOC Analyst",
+            "title": "After-Hours Privileged Sudo Escalation & Log Burst Triage",
+            "priority": "P1 Critical",
+            "sla_minutes": 45,
+            "summary": "Korelasi auth.log menunjukkan burst login SSH diikuti eksekusi sudo di luar jam kerja pada host lab 10.10.20.10.",
+            "context": "Gunakan workflow SOC triage / Incident Response bila relevan dan lampirkan referensi triage atau evidence Anda.",
+            "sample_log": "Dec 25 02:14:09 ubuntu-lab sshd[5210]: Accepted publickey for ops-temp from 198.51.100.77 port 44120\nDec 25 02:14:44 ubuntu-lab sudo: ops-temp : TTY=pts/0 ; PWD=/home/ops-temp ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow",
+            "tasks": ["Verifikasi apakah aktivitas termasuk change window resmi", "Identifikasi akun, IP sumber (198.51.100.77), dan perintah sensitif", "Susun rencana containment, rotasi kredensial, dan pelaporan insiden"],
+            "rubric": ["Korelasi timeline SSH + sudo akurat", "Klasifikasi eskalasi & MITRE T1078/T1548 jelas", "Langkah containment & bukti terlampir"],
+            "keywords": ["198.51.100.77", "sudo", "containment", "t1078", "change window"],
+        },
+        {
+            "ticket_code": "SYS-3042",
+            "role_track": "System Administrator",
+            "title": "Systemd Web Service Crash Loop & SSH Hardening Audit",
+            "priority": "P2 High",
+            "sla_minutes": 90,
+            "summary": "Layanan internal nginx-lab mengalami restart berulang dan audit menemukan PasswordAuthentication masih aktif.",
+            "context": "Diagnosis penyebab kegagalan unit systemd lewat journalctl dan terapkan hardening SSH yang aman tanpa memutus sesi aktif.",
+            "sample_log": "systemd[1]: nginx-lab.service: Main process exited, code=exited, status=1/FAILURE\nnginx: [emerg] bind() to 10.10.20.10:8080 failed (98: Address already in use)",
+            "tasks": ["Identifikasi port conflict melalui ss -tlnp dan journalctl", "Validasi konfigurasi sebelum reload service (nginx -t / sshd -t)", "Dokumentasikan hardening SSH key-only dan rencana rollback"],
+            "rubric": ["Diagnosis port conflict tepat", "Validasi sintaks sebelum reload", "Hardening SSH & rollback plan lengkap"],
+            "keywords": ["journalctl", "ss -tlnp", "sshd -t", "port", "rollback"],
+        },
     ]
     for td in tickets:
         if not db.query(CareerTicket).filter(CareerTicket.ticket_code == td["ticket_code"]).first():
