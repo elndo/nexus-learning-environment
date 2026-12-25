@@ -2,6 +2,13 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.6.0-alpha.1] - 2026-12-25 (Phase 6A — Career Simulation: NOC & Network Engineer)
+### Fixed & Added
+- Memperbaiki implementasi awal `app/api/routes/career.py` (import `get_db`, `get_optional_user`, proteksi `verify_csrf`, audit log, pemetaan `Skill.slug` ke slug aktual `ipv4-subnetting`/`vlan-switching`/`linux-ops`/`soc-triage`, dan penghapusan duplikat import di `main.py`).
+- Menambahkan endpoint `GET /api/career/history` serta pemisahan dimensi skor heuristik beserta `limitation_note` eksplisit bahwa skor otomatis bersifat formatif dan bukan bukti kompetensi operasional terverifikasi.
+- Menghubungkan `CareerPage.tsx` ke API `/api/career/*` (filter peran, checklist investigasi, simpan draft, kirim resolusi, hasil heuristik, dan riwayat simulasi).
+- Menambahkan `tests/test_phase6a_career.py` dan `src/pages/CareerPage.test.tsx`; memperbaiki asumsi urutan tanggal pada `tests/test_incident_response.py`.
+
 ## [0.5.2] - 2026-12-23 (Phase 5 — Incident Response workflow)
 ### Added
 - Additive Alembic revision `43eace1a1f62` creates incidents, transition history, stage checklist, timeline, evidence, analyst notes, rubric assessments, and report snapshots.

@@ -155,3 +155,16 @@ Phase 5 remains open: security lab completeness/evidence workflow and assessment
 - Static web security case cards do not provide an intentionally vulnerable live web server. This is deliberate to keep the MVP local and avoid exposing a vulnerable service.
 - Rubric ratings and scope acknowledgments are learner assessments/attestations, not independent proof of operational execution.
 - Existing developer SQLite DB remains behind migration head; only disposable empty databases were upgraded for validation.
+
+## Phase 6A — Career Simulation: NOC & Network Engineer (2026-12-25)
+
+| Check | Command | Actual Result | Status |
+| --- | --- | --- | --- |
+| Backend syntax | `python -m compileall -q app` | Zero syntax errors. | PASS |
+| Backend full suite | `pytest -v -p no:cacheprovider` | 39/39 passed (`45.04s`), termasuk `test_phase6a_career.py` (auth, CSRF, draft/submit/history, user isolation, heuristic limitation) dan perbaikan test timeline `test_incident_response.py`. | PASS |
+| Frontend static quality | `npm-nexus.cmd run typecheck && lint` | Zero TypeScript / ESLint errors. | PASS |
+| Frontend unit/UI tests | `npm-nexus.cmd run test` | 12/12 passed across 7 files (`CareerPage.test.tsx` 1/1). | PASS |
+| Frontend production build | `npm-nexus.cmd run build` | Passed; `index-y-q39jyu.js 362.29 kB` (gzip `106.27 kB`), `LabTopology` lazy `256.15 kB`. | PASS |
+
+### Batasan Evaluasi Phase 6A
+- Penilaian otomatis laporan tiket menggunakan heuristik (kecocokan kata kunci teknis 40%, checklist 30%, kelengkapan panjang teks 30%). Skor ini hanya indikasi formatif, tidak memverifikasi eksekusi perintah pada perangkat jaringan nyata.

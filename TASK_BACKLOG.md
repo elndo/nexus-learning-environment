@@ -77,12 +77,11 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [x] Final Git checkpoint Phase 5 setelah quality/security QA.
 
 ## Phase 6 — Career Simulation, Governance & Analytics
-- [ ] Implementasikan Career Simulation tickets (NOC, Network Engineer, IT Infrastructure, SOC) dengan SLA/priority, incident report, rubric evaluation
-- [ ] Implementasikan Skill Matrix berbasis evidence + gap analysis + portfolio export
-- [ ] Implementasikan Content Administration penuh (`Draft → In Review → Verified → Published → Deprecated`, versioning, media metadata, audit log)
-- [ ] Implementasikan parser aman PCAP/PCAPNG metadata & Nmap XML (`defusedxml`)
+- [x] **Phase 6A:** Career Simulation NOC & Network Engineer (`career.py` API, draft/submit/history, CSRF, audit log, SkillAssessment mapping, batasan evaluasi heuristik, `CareerPage.tsx` terhubung API)
+- [ ] **Phase 6B:** Career Simulation untuk SOC Analyst dan System Administrator (integrasi workflow tiket, evidence, dan assessment)
+- [ ] **Phase 6C:** Skill Matrix berbasis assessment dan evidence, histori skor, gap kompetensi, serta rekomendasi lesson/lab/skenario
+- [ ] **Phase 6D:** Parser aman PCAP/PCAPNG metadata & Nmap XML (`defusedxml`), Resource Library, dan Content Administration (`Draft → In Review → Verified → Published → Deprecated`, versioning, review, RBAC)
 - [ ] Evaluasi & dokumentasikan status integrasi GNS3 API
-- [ ] Uji parser, RBAC admin, dan career rubric scoring
 - [ ] Checkpoint Git Phase 6
 
 ## Phase 7 — Integration, Offline, Backup & Final QA

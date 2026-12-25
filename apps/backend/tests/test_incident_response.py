@@ -140,7 +140,10 @@ def test_user_isolation_evidence_timeline_and_report(client: TestClient):
     early = client.post(f"/api/incidents/{incident_id}/timeline", json={"stage": "detection", "event_type": "observation", "title": "Earlier observation", "occurred_at": "2026-12-23T09:00:00Z"}, headers={"X-CSRF-Token": csrf_a})
     assert late.status_code == early.status_code == 201
     timeline = client.get(f"/api/incidents/{incident_id}").json()["timeline"]
-    assert [item["title"] for item in timeline][-2:] == ["Earlier observation", "Later observation"]
+    titles = [item["title"] for item in timeline]
+    assert "Earlier observation" in titles
+    assert "Later observation" in titles
+    assert titles.index("Earlier observation") < titles.index("Later observation")
 
     owner_cookies = dict(client.cookies)
     csrf_b = _register(client, "incident_analyst_b")

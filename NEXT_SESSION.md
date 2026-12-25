@@ -1,6 +1,11 @@
 ﻿# NEXUS — NEXT SESSION
 
-**Phase 5 checkpoint:** final completion/QA commit is the current HEAD (see `git log -1`); prior milestones `0c1e94f` (Safe Log Import) and `c8da639` (OWASP/WSTG). Existing SOC `f8113f6`, Incident Response `808c5ee`. Phase 5 acceptance is complete based on tests and migration checks.
+**Phase 6A checkpoint:** Selesai (2026-12-25). Backend 39/39, Frontend Vitest 12/12, typecheck/lint/build PASS.
+
+## Langkah Berikutnya — Phase 6B (SOC Analyst & System Administrator Career Simulation)
+1. Audit tiket `SOC` & `IT Infrastructure` / `System Administrator` di `seed.py` dan `career.py`, lengkapi skenario realistis serta dukung lampiran/tautan evidence terotorisasi milik pengguna.
+2. Pastikan SLA/priority, workflow investigasi, draft, submit, riwayat, dan Skill Matrix mapping untuk SOC Analyst & System Administrator teruji penuh (backend + frontend Vitest).
+3. Lanjutkan berurutan ke Phase 6C (Skill Matrix history/gap/rekomendasi), Phase 6D (PCAP/Nmap XML + Resource Library + Content Admin), Phase 7A–7C, dan Final QA.
 
 ## Final Phase 5 result
 - Bounded UTF-8 auth.log/RFC3164-style syslog and NEXUS JSONL import with preview/history/detail/export, owner isolation and SOC triage connection. Supported formats and timestamp assumption are in `docs/security/LOG_IMPORT_FORMAT_SUPPORT.md`.

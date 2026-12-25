@@ -1,7 +1,7 @@
 # PROJECT STATUS — NEXUS
 
-**Terakhir diperbarui:** 2026-12-23
-**Fase Aktif:** Phase 6 — Career Simulation & Analytics (Phase 5 selesai)
+**Terakhir diperbarui:** 2026-12-25
+**Fase Aktif:** Phase 6 — Career Simulation & Analytics (Phase 6A selesai, menuju Phase 6B)
 
 ## Ringkasan Progres Fase
 
@@ -12,8 +12,8 @@
 | Phase 2 | Backend & Database | **DONE** | `18baeb4` | FastAPI, SQLAlchemy 2.x, SQLite FTS5, Alembic `b0b908598ce7`, Argon2 + cookie session + CSRF + RBAC, seed idempoten, frontend auth/API client. Pytest 4/4 & Vitest 4/4 PASS. |
 | Phase 3 | Learning & Assessment Engine | **DONE** | Commit Phase 3 | Progress/notes/bookmarks API, FTS5 global search UI, question bank, timed exam immutable snapshots, CCNA v1.1/v2.0 verified (Feb 2/3, 2027). Pytest 6/6 & Vitest 4/4 PASS. |
 | Phase 4 | Virtual Lab Center | **DONE** | `7e61d53` | 10 lab; file per lab; React Flow schematic interaktif; CIDR/VLSM; checklist/rubric; evidence API. Backend 11/11, frontend Vitest 4/4, typecheck/lint/build PASS. |
-| Phase 5 | Cybersecurity Center | **DONE** | `f8113f6` SOC; `808c5ee` IR; `0c1e94f` import; `c8da639` OWASP/WSTG; final Phase 5 completion checkpoint | User-scoped SOC triage + 7-stage IR; bounded log import; OWASP Top 10:2025/WSTG v4.2 lessons; 21 authored security labs; safe fixtures; Question Bank/Exam and Skill Matrix integration. Additive migrations through `a146bf80dc3a`. Backend 37/37, frontend 11/11; quality checks and audit pass. |
-| Phase 6 | Career Simulation & Analytics | PENDING | — | NOC/NE/Infra/SOC tickets, SLA, skill matrix, content admin versioning, PCAP/Nmap XML parsers. |
+| Phase 5 | Cybersecurity Center | **DONE** | `f9b6e3c` | User-scoped SOC triage + 7-stage IR; bounded log import; OWASP Top 10:2025/WSTG v4.2 lessons; 21 authored security labs; safe fixtures; Question Bank/Exam and Skill Matrix integration. Additive migrations through `a146bf80dc3a`. Backend 37/37, frontend 11/11; quality checks and audit pass. |
+| Phase 6 | Career Simulation & Analytics | **IN PROGRESS (6A DONE)** | Commit Phase 6A | Phase 6A (NOC & Network Engineer ticket flow, draft/submit/history, CSRF, SkillAssessment mapping, heuristic limitation note, CareerPage API wiring) selesai. Backend 39/39, frontend 12/12 PASS. Berikutnya: Phase 6B (SOC & SysAdmin). |
 | Phase 7 | Integration, Offline & Final QA | PENDING | — | PWA, explicit offline packs, local HTTPS plan, backup/restore, security review, E2E QA. |
 
 ## Environment Aktual (Terverifikasi 2026-12-22)
