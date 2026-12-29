@@ -2,6 +2,15 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.7.0-alpha.4] - 2026-12-29 (Phase 7 — Final QA)
+### Added
+- Lazy-loaded frontend routes, Playwright Chromium smoke tests for page navigation and mobile keyboard behavior, and mobile drawer focus management.
+
+### Verified
+- Backend 47/47; frontend Vitest 15/15, typecheck, lint, and production build passed.
+- Playwright Chromium E2E passed 2/2; manual contributor review reported no visible desktop/mobile issues.
+- `npm audit --json` reported 0 vulnerabilities across 378 dependencies.
+
 ## [0.7.0-alpha.3] - 2026-12-29 (Phase 7C — Integration QA)
 ### Added
 - End-to-end API test for the local learner journey across learning, exam, lab evidence, career simulation, Skill Matrix, portfolio, backup/restore, and offline packs.
@@ -15,7 +24,7 @@ Semua perubahan signifikan per fase dicatat di file ini.
 - `npm audit --json` reported 0 vulnerabilities across 378 resolved dependencies.
 
 ### Remaining
-- Complete responsive/accessibility review, browser E2E, and final release checkpoint.
+- Final release checkpoint.
 
 ## [0.7.0-alpha.2] - 2026-12-29 (Phase 7B — Backup, Restore & LAN Opt-In)
 ### Added

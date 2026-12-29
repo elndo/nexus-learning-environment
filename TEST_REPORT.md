@@ -215,8 +215,10 @@ Phase 5 remains open: security lab completeness/evidence workflow and assessment
 | Alembic drift | `alembic check` on the temporary database | `No new upgrade operations detected.` | PASS |
 | Full backend suite after fixture and parser fixes | `python -m pytest tests -vv -s` | 47 passed with no warnings after adding the synthetic SOC fixture and parsing syslog dates with an explicit year. | PASS |
 | Backend syntax | `python -m compileall -q app tests` | Completed without syntax errors. | PASS |
-| Frontend Vitest | `npm run test -- --reporter=dot --silent` | 14/14 passed across 9 files after restoring the missing mock-data module and narrowing the runtime-data ignore rule to the repository root. | PASS |
+| Frontend Vitest | `npm run test` | 15/15 passed across 9 files, including mobile navigation focus trap and Escape/focus restoration. | PASS |
 | Frontend typecheck and lint | `npm run typecheck`; `npm run lint` | Both completed with no errors. | PASS |
-| Production build | `npm run build` | Passed; initial JS 373.78 kB (106.85 kB gzip), lazy LabTopology JS 256.15 kB (88.78 kB gzip). | PASS |
+| Production build | `npm run build` | Passed; lazy route code splitting reduced the entry JS from 373.78 kB (106.85 kB gzip) to 211.27 kB (68.83 kB gzip). LabTopology remains a separate 256.15 kB chunk (88.78 kB gzip); `dist` totals 744 KB. | PASS |
 | npm dependency audit | `npm audit --json` | 0 vulnerabilities across 378 resolved dependencies. | PASS |
-| Accessibility, responsive and browser E2E review | Manual or Playwright review | Not run; no browser environment is available in this session. | PENDING |
+| Mobile navigation keyboard accessibility | Vitest interaction test | Focus moves into the dialog, wraps at both ends, Escape closes it, and focus returns to the trigger. | PASS |
+| Visual accessibility and responsive review | Contributor manual browser review | Contributor reported desktop/mobile views looked safe with no visible issues. | PASS (manual) |
+| Browser E2E | `npm run test:e2e` (Playwright 1.66.1 / Chromium) | 2/2 passed: lazy route navigation and mobile keyboard focus behavior. | PASS |

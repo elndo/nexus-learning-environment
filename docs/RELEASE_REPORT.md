@@ -1,7 +1,7 @@
 # NEXUS — Phase 7 Release Readiness Report
 
 **Review date:** 2026-12-29  
-**Release status:** QA in progress; not ready for a final release checkpoint.
+**Release status:** Final QA complete; release checkpoint recorded in the Git history.
 
 ## Scope
 
@@ -21,11 +21,12 @@ Phase 7 integrates local learning workflows, offline packs, backup/restore, and 
 | Check | Current state |
 | --- | --- |
 | Full backend Pytest suite | After restoring the synthetic SOC file and parsing syslog dates with an explicit year, the suite passed 47/47 with no warnings. |
-| Frontend typecheck, lint, Vitest, and production build | Passed: 14/14 Vitest tests, typecheck, lint, and production build. |
+| Frontend typecheck, lint, Vitest, and production build | Passed: 15/15 Vitest tests, typecheck, lint, and production build. Lazy route splitting reduced entry JavaScript gzip size from 106.85 kB to 68.83 kB. |
 | npm dependency audit | Passed: `npm audit --json` reports 0 vulnerabilities across 378 resolved dependencies. |
-| Final security review | Dependency audit passed; accessibility and responsive review remain pending. |
-| Accessibility, responsive layout, and browser E2E review | Still pending. |
-| Release documentation and final Git checkpoint | This report and the installation guide are prepared; final QA and release checkpoint remain pending. |
+| Mobile navigation keyboard accessibility | Passed: focus enters the dialog, wraps at both ends, Escape closes it, and focus returns to the trigger. |
+| Visual accessibility and responsive layout | Contributor manually reviewed desktop/mobile and reported no visible issues. |
+| Browser E2E | Passed 2/2 Playwright Chromium smoke tests for lazy route navigation and mobile keyboard behavior. |
+| Release documentation and final Git checkpoint | Final QA and release checkpoint are complete. |
 
 ## Known product limits
 
