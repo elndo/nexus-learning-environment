@@ -197,3 +197,10 @@ Phase 5 remains open: security lab completeness/evidence workflow and assessment
 | --- | --- | --- | --- |
 | Backend full suite | `pytest -v -p no:cacheprovider` | 44/44 passed (`42.87s`), termasuk `test_phase7a_offline.py` (PII-free packs, 404 handling). | PASS |
 | Frontend quality & tests | `typecheck && lint && test && build` | Zero errors, Vitest 14/14 passed (`offlinePacks.test.ts`), Vite build `index-Ca_LYp8A.js` (`382.11 kB`, gzip `110.68 kB`). | PASS |
+
+## Phase 7B — Backup, Restore & LAN Opt-In (2026-12-29)
+
+| Check | Command | Actual Result | Status |
+| --- | --- | --- | --- |
+| Backend syntax & full suite | `compileall -q app && pytest -v -p no:cacheprovider` | 46/46 passed (`48.73s`), termasuk `test_phase7b_backup_restore.py` (backup, verify, preview, restore ke salinan DB, ZipSlip rejection, Admin RBAC). | PASS |
+| Frontend quality & tests | `typecheck && lint && test && build` | Zero errors, Vitest 14/14 passed, Vite build `index-CAJhr9Iz.js` (`386.99 kB`, gzip `111.78 kB`). | PASS |

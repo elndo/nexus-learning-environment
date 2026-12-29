@@ -1,15 +1,15 @@
 # NEXUS — NEXT SESSION
 
-**Phase 7A checkpoint:** Selesai (2026-12-29). Backend 44/44, Frontend Vitest 14/14, typecheck/lint/build PASS.
+**Phase 7B checkpoint:** Selesai (2026-12-29). Backend 46/46, Frontend Vitest 14/14, typecheck/lint/build PASS.
 
-## Langkah Berikutnya — Phase 7B (Backup, Restore & LAN Access)
-1. Implementasikan `app/api/routes/backups.py` (admin-only RBAC + CSRF):
-   - Buat backup `.zip` di `backups/` berisi konsisten snapshot SQLite (`sqlite3.Connection.backup`), `manifest.json` (app version, timestamp, daftar file & SHA-256 checksum), serta direktori `data/evidence/` opsional.
-   - Verifikasi integritas (`POST /api/backups/{filename}/verify`), download aman (`attachment` + `nosniff`), dan restore preview/confirmation/validation (`POST /api/backups/restore/preview` + `POST /api/backups/restore` dengan `confirm_overwrite=true`, validasi path zip anti-ZipSlip, validasi checksum manifest & SQLite integrity check sebelum menimpa DB aktif!).
-   - Uji restore ke salinan database terpisah pada test suite agar tidak pernah merusak DB dev.
-2. Tambahkan UI Backup & Restore di `SettingsPage.tsx` (hanya untuk Administrator).
-3. Dokumentasikan LAN opt-in, Local HTTPS (`mkcert`), dan Windows Firewall guidance di `docs/guides/LAN_HTTPS_AND_FIREWALL.md` + skrip opt-in `scripts/start-lan-optin.ps1`.
-4. Lanjutkan ke Phase 7C (Full System Integration) dan Final QA.
+## Langkah Berikutnya — Phase 7C (Full System Integration) & Final QA Release
+1. Lakukan uji integrasi lintas modul (end-to-end journey: register/bootstrap admin → learning path → lesson progress/note/bookmark → exam snapshot → lab checklist/rubric/evidence → career simulation → skill matrix → portfolio export → backup/restore → offline pack) melalui test integrasi `tests/test_phase7c_e2e_integration.py`.
+2. Lakukan audit final:
+   - `alembic upgrade head` pada database kosong + `alembic check`
+   - `npm audit --json` (pastikan 0 vulnerabilities)
+   - `compileall -q app`, `pytest` full suite, `typecheck`, `lint`, `vitest`, `vite build`
+   - Dokumentasikan panduan instalasi & penggunaan final (`docs/guides/INSTALLATION_AND_USAGE.md`), laporan rilis (`docs/RELEASE_REPORT.md`), dan pembaruan laporan keamanan.
+3. Buat final Git checkpoint Phase 7C / Release.
 
 ## Final Phase 5 result
 - Bounded UTF-8 auth.log/RFC3164-style syslog and NEXUS JSONL import with preview/history/detail/export, owner isolation and SOC triage connection. Supported formats and timestamp assumption are in `docs/security/LOG_IMPORT_FORMAT_SUPPORT.md`.

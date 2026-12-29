@@ -86,8 +86,7 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 
 ## Phase 7 — Integration, Offline, Backup & Final QA
 - [x] **Phase 7A:** Implementasikan PWA manifest, versioned Service Worker (`sw.js`), Explicit Offline Content Packs (`/api/offline/packs`), indikator online/offline, notifikasi update SW, dan pembersihan cache saat logout
-- [ ] Implementasikan Backup & Restore (snapshot SQLite, manifest SHA-256, aset opsional, uji restore ke DB terpisah)
-- [ ] Dokumentasikan & sediakan panduan Local HTTPS opt-in untuk akses mobile LAN (`mkcert`)
+- [x] **Phase 7B:** Implementasikan Backup & Restore (`backups.py` online SQLite backup, SHA-256 manifest, ZipSlip defense, restore preview & confirmation) serta dokumentasi Local HTTPS opt-in & Windows Firewall (`docs/guides/LAN_HTTPS_AND_FIREWALL.md`, `scripts/start-lan-optin.ps1`)
 - [ ] Optimasi performa (code splitting, lazy routes, audit ukuran disk)
 - [ ] Lakukan Security Review Report, Accessibility & Responsive check, dan Playwright E2E (sekuensial)
 - [ ] Perbarui seluruh dokumentasi rilis & panduan akses laptop/mobile

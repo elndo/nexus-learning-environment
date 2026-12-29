@@ -2,6 +2,13 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.7.0-alpha.2] - 2026-12-29 (Phase 7B — Backup, Restore & LAN Opt-In)
+### Added
+- Endpoint admin-only `app/api/routes/backups.py` untuk backup `.zip` konsisten (`sqlite3.Connection.backup`), `manifest.json` SHA-256, verifikasi integritas (`PRAGMA integrity_check`), proteksi ZipSlip, preview restore, dan restore dengan `confirm_overwrite=true` + salinan pra-restore otomatis.
+- UI Backup & Restore (khusus Administrator) di `SettingsPage.tsx`.
+- Dokumentasi `docs/guides/LAN_HTTPS_AND_FIREWALL.md` serta launcher opt-in `scripts/start-lan-optin.ps1`.
+- Integration & security tests `tests/test_phase7b_backup_restore.py`.
+
 ## [0.7.0-alpha.1] - 2026-12-29 (Phase 7A — PWA & Explicit Offline Lesson Packs)
 ### Added
 - Endpoint `app/api/routes/offline.py` (`GET /api/offline/packs` dan `GET /api/offline/packs/{pack_id}`) untuk bundel materi non-PII berversi.
