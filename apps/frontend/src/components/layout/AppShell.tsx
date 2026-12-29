@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Award,
@@ -77,6 +77,8 @@ function getBreadcrumbLabel(pathname: string): string {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileDialogRef = useRef<HTMLDivElement>(null);
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null);
@@ -100,6 +102,49 @@ export function AppShell({ children }: { children: ReactNode }) {
       window.removeEventListener('nexus-sw-update', onUpdate);
     };
   }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const dialog = mobileDialogRef.current;
+    const trigger = mobileMenuTriggerRef.current;
+    const focusable = () =>
+      Array.from(
+        dialog?.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      ).filter((element) => element.getAttribute('aria-hidden') !== 'true');
+
+    focusable()[0]?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMobileOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const elements = focusable();
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (!first || !last) {
+        event.preventDefault();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      trigger?.focus();
+    };
+  }, [mobileOpen]);
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -198,12 +243,21 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+        <div
+          ref={mobileDialogRef}
+          className="fixed inset-0 z-40 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu navigasi"
+        >
           <div
             className="fixed inset-0 bg-slate-950/75"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 w-64 max-w-[82vw] border-r border-nexus-border bg-nexus-surface">
+          <aside
+            id="mobile-navigation"
+            className="relative z-10 w-64 max-w-[82vw] border-r border-nexus-border bg-nexus-surface"
+          >
             {sidebarContent}
           </aside>
         </div>
@@ -213,10 +267,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-nexus-border bg-nexus-surface/95 px-4 backdrop-blur">
           <button
+            ref={mobileMenuTriggerRef}
             type="button"
             className="rounded-lg p-1.5 text-nexus-muted hover:bg-nexus-elevated hover:text-nexus-text lg:hidden"
             onClick={() => setMobileOpen(true)}
             aria-label="Buka navigasi"
+            aria-controls="mobile-navigation"
+            aria-expanded={mobileOpen}
           >
             <Menu className="h-5 w-5" />
           </button>

@@ -2,6 +2,30 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.7.0-alpha.4] - 2026-12-29 (Phase 7 — Final QA)
+### Added
+- Lazy-loaded frontend routes, Playwright Chromium smoke tests for page navigation and mobile keyboard behavior, and mobile drawer focus management.
+
+### Verified
+- Backend 47/47; frontend Vitest 15/15, typecheck, lint, and production build passed.
+- Playwright Chromium E2E passed 2/2; manual contributor review reported no visible desktop/mobile issues.
+- `npm audit --json` reported 0 vulnerabilities across 378 dependencies.
+
+## [0.7.0-alpha.3] - 2026-12-29 (Phase 7C — Integration QA)
+### Added
+- End-to-end API test for the local learner journey across learning, exam, lab evidence, career simulation, Skill Matrix, portfolio, backup/restore, and offline packs.
+- Local installation and usage guide plus a release-readiness report that records verified checks and remaining QA gates.
+
+### Verified
+- Focused Phase 7C journey test passed 1/1 in the contributor environment.
+- Full backend suite passed 47/47 with no warnings after restoring the missing synthetic SOC log fixture and parsing syslog dates with an explicit year.
+- Frontend Vitest passed 14/14; typecheck, ESLint, and production build passed after restoring ignored mock preview data.
+- Backend `compileall`, empty-database Alembic upgrade, and `alembic check` passed in the QA workspace.
+- `npm audit --json` reported 0 vulnerabilities across 378 resolved dependencies.
+
+### Remaining
+- Final release checkpoint.
+
 ## [0.7.0-alpha.2] - 2026-12-29 (Phase 7B — Backup, Restore & LAN Opt-In)
 ### Added
 - Endpoint admin-only `app/api/routes/backups.py` untuk backup `.zip` konsisten (`sqlite3.Connection.backup`), `manifest.json` SHA-256, verifikasi integritas (`PRAGMA integrity_check`), proteksi ZipSlip, preview restore, dan restore dengan `confirm_overwrite=true` + salinan pra-restore otomatis.

@@ -31,3 +31,7 @@ FastAPI/Starlette's installed TestClient explicitly prefers `httpx2` and falls b
 - Web labs are static synthetic review cards, not a deliberately vulnerable web server. This avoids running vulnerable services; interactive live exploit practice is not provided.
 - Manual browser/Playwright mobile review was not run in this environment.
 - No backend mypy/Ruff gate is configured yet. Pytest and `compileall` are the current backend checks.
+
+## Phase 7C dependency recheck
+
+- `npm audit --json` completed during the Phase 7C QA pass and reported 0 vulnerabilities across 378 resolved dependencies.

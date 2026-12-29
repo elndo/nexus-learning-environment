@@ -79,7 +79,9 @@ def _parse_auth_log(raw_text: str) -> list[dict]:
         )
         username_match = re.search(r"(?:for (?:invalid user )?|Invalid user )(\S+)", message)
         source_match = re.search(r"from ([\d.]+) port (\d+)", message)
-        parsed_time = datetime.strptime(groups["timestamp"], "%b %d %H:%M:%S").replace(year=2026)
+        parsed_time = datetime.strptime(
+            f"{groups['timestamp']} 2026", "%b %d %H:%M:%S %Y"
+        )
         events.append({
             "event_id": event_id,
             "timestamp": parsed_time.isoformat(timespec="seconds"),

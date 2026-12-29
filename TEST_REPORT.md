@@ -204,3 +204,21 @@ Phase 5 remains open: security lab completeness/evidence workflow and assessment
 | --- | --- | --- | --- |
 | Backend syntax & full suite | `compileall -q app && pytest -v -p no:cacheprovider` | 46/46 passed (`48.73s`), termasuk `test_phase7b_backup_restore.py` (backup, verify, preview, restore ke salinan DB, ZipSlip rejection, Admin RBAC). | PASS |
 | Frontend quality & tests | `typecheck && lint && test && build` | Zero errors, Vitest 14/14 passed, Vite build `index-CAJhr9Iz.js` (`386.99 kB`, gzip `111.78 kB`). | PASS |
+
+## Phase 7C — Full System Integration & Final QA (2026-12-29)
+
+| Check | Command / Method | Actual Result | Status |
+| --- | --- | --- | --- |
+| Cross-module learner journey | `python -m pytest tests/test_phase7c_e2e_integration.py -vv -s` | 1/1 passed in 2.43s in the contributor environment; covers bootstrap, learning, exam, lab evidence, career, Skill Matrix, portfolio, backup/restore, and offline pack. | PASS |
+| Backend syntax | `python -m compileall -q app tests` | Completed without syntax errors. | PASS |
+| Empty DB migration | `alembic upgrade head` on a temporary SQLite database | Full chain applied through `6b1000000001`. | PASS |
+| Alembic drift | `alembic check` on the temporary database | `No new upgrade operations detected.` | PASS |
+| Full backend suite after fixture and parser fixes | `python -m pytest tests -vv -s` | 47 passed with no warnings after adding the synthetic SOC fixture and parsing syslog dates with an explicit year. | PASS |
+| Backend syntax | `python -m compileall -q app tests` | Completed without syntax errors. | PASS |
+| Frontend Vitest | `npm run test` | 15/15 passed across 9 files, including mobile navigation focus trap and Escape/focus restoration. | PASS |
+| Frontend typecheck and lint | `npm run typecheck`; `npm run lint` | Both completed with no errors. | PASS |
+| Production build | `npm run build` | Passed; lazy route code splitting reduced the entry JS from 373.78 kB (106.85 kB gzip) to 211.27 kB (68.83 kB gzip). LabTopology remains a separate 256.15 kB chunk (88.78 kB gzip); `dist` totals 744 KB. | PASS |
+| npm dependency audit | `npm audit --json` | 0 vulnerabilities across 378 resolved dependencies. | PASS |
+| Mobile navigation keyboard accessibility | Vitest interaction test | Focus moves into the dialog, wraps at both ends, Escape closes it, and focus returns to the trigger. | PASS |
+| Visual accessibility and responsive review | Contributor manual browser review | Contributor reported desktop/mobile views looked safe with no visible issues. | PASS (manual) |
+| Browser E2E | `npm run test:e2e` (Playwright 1.66.1 / Chromium) | 2/2 passed: lazy route navigation and mobile keyboard focus behavior. | PASS |

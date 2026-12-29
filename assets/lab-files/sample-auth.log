@@ -1,0 +1,7 @@
+Dec 22 09:11:58 ubuntu-lab sshd[4098]: Failed password for root from 203.0.113.45 port 52408 ssh2
+Dec 22 09:12:01 ubuntu-lab sshd[4102]: Failed password for invalid user admin from 203.0.113.45 port 52411 ssh2
+Dec 22 09:12:03 ubuntu-lab sshd[4104]: Failed password for root from 203.0.113.45 port 52412 ssh2
+Dec 22 09:12:08 ubuntu-lab sshd[4107]: Invalid user guest from 203.0.113.45 port 52415
+Dec 22 09:12:14 ubuntu-lab sshd[4110]: Failed password for invalid user support from 203.0.113.45 port 52419 ssh2
+Dec 22 09:12:19 ubuntu-lab sshd[4114]: Failed password for root from 203.0.113.45 port 52421 ssh2
+Dec 22 09:13:02 ubuntu-lab sshd[4117]: Accepted publickey for ops-admin from 10.10.20.100 port 54430 ssh2
