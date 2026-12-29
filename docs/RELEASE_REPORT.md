@@ -22,8 +22,8 @@ Phase 7 integrates local learning workflows, offline packs, backup/restore, and 
 | --- | --- |
 | Full backend Pytest suite | After restoring the synthetic SOC file and parsing syslog dates with an explicit year, the suite passed 47/47 with no warnings. |
 | Frontend typecheck, lint, Vitest, and production build | Passed: 14/14 Vitest tests, typecheck, lint, and production build. |
-| npm dependency audit | Pending: `npm audit --json` could not resolve `registry.npmjs.org` (`EAI_AGAIN`), so this pass produced no vulnerability result. |
-| Final security review | Record the current npm audit limitation and update after a successful dependency audit. |
+| npm dependency audit | Passed: `npm audit --json` reports 0 vulnerabilities across 378 resolved dependencies. |
+| Final security review | Dependency audit passed; accessibility and responsive review remain pending. |
 | Accessibility, responsive layout, and browser E2E review | Still pending. |
 | Release documentation and final Git checkpoint | This report and the installation guide are prepared; final QA and release checkpoint remain pending. |
 

@@ -12,10 +12,10 @@ Semua perubahan signifikan per fase dicatat di file ini.
 - Full backend suite passed 47/47 with no warnings after restoring the missing synthetic SOC log fixture and parsing syslog dates with an explicit year.
 - Frontend Vitest passed 14/14; typecheck, ESLint, and production build passed after restoring ignored mock preview data.
 - Backend `compileall`, empty-database Alembic upgrade, and `alembic check` passed in the QA workspace.
-- npm audit was attempted but the runner could not resolve `registry.npmjs.org`; no current audit result is available.
+- `npm audit --json` reported 0 vulnerabilities across 378 resolved dependencies.
 
 ### Remaining
-- Complete npm dependency audit, responsive/accessibility review, browser E2E, and final release checkpoint.
+- Complete responsive/accessibility review, browser E2E, and final release checkpoint.
 
 ## [0.7.0-alpha.2] - 2026-12-29 (Phase 7B — Backup, Restore & LAN Opt-In)
 ### Added

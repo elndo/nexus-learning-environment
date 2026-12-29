@@ -89,7 +89,8 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [x] **Phase 7B:** Implementasikan Backup & Restore (`backups.py` online SQLite backup, SHA-256 manifest, ZipSlip defense, restore preview & confirmation) serta dokumentasi Local HTTPS opt-in & Windows Firewall (`docs/guides/LAN_HTTPS_AND_FIREWALL.md`, `scripts/start-lan-optin.ps1`)
 - [x] **Phase 7C:** Tambahkan uji integrasi perjalanan learner lintas learning, exam, lab, career, Skill Matrix, portfolio, backup/restore, dan offline pack.
 - [ ] Optimasi performa (code splitting, lazy routes, audit ukuran disk)
-- [ ] Lakukan Security Review Report, Accessibility & Responsive check, dan Playwright E2E (sekuensial)
+- [x] Perbarui Security Review Report dan verifikasi `npm audit` pada Phase 7C.
+- [ ] Lakukan Accessibility & Responsive check, lalu Playwright E2E.
 - [x] Siapkan panduan instalasi/penggunaan dan laporan kesiapan rilis (`docs/guides/INSTALLATION_AND_USAGE.md`, `docs/RELEASE_REPORT.md`)
 - [ ] Final Git checkpoint Phase 7
 

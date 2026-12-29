@@ -218,5 +218,5 @@ Phase 5 remains open: security lab completeness/evidence workflow and assessment
 | Frontend Vitest | `npm run test -- --reporter=dot --silent` | 14/14 passed across 9 files after restoring the missing mock-data module and narrowing the runtime-data ignore rule to the repository root. | PASS |
 | Frontend typecheck and lint | `npm run typecheck`; `npm run lint` | Both completed with no errors. | PASS |
 | Production build | `npm run build` | Passed; initial JS 373.78 kB (106.85 kB gzip), lazy LabTopology JS 256.15 kB (88.78 kB gzip). | PASS |
-| npm dependency audit | `npm audit --json` | Could not contact `registry.npmjs.org` (`EAI_AGAIN`); no current audit result is available. | PENDING |
+| npm dependency audit | `npm audit --json` | 0 vulnerabilities across 378 resolved dependencies. | PASS |
 | Accessibility, responsive and browser E2E review | Manual or Playwright review | Not run; no browser environment is available in this session. | PENDING |

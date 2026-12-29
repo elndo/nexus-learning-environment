@@ -34,5 +34,4 @@ FastAPI/Starlette's installed TestClient explicitly prefers `httpx2` and falls b
 
 ## Phase 7C dependency recheck
 
-- `npm audit --json` was attempted during the Phase 7C QA pass, but the runner could not resolve `registry.npmjs.org` (`EAI_AGAIN`). No current dependency-audit result was produced.
-- The earlier zero-vulnerability result above remains the last successful audit; rerun `npm audit --json` when registry access is available before recording final release readiness.
+- `npm audit --json` completed during the Phase 7C QA pass and reported 0 vulnerabilities across 378 resolved dependencies.

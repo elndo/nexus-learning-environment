@@ -5,11 +5,10 @@
 ## Langkah Berikutnya — Final QA Release
 Selesai: uji integrasi lintas modul (register/bootstrap admin → learning path → lesson progress/note/bookmark → exam snapshot → lab checklist/rubric/evidence → career simulation → skill matrix → portfolio export → backup/restore → offline pack). Test `apps/backend/tests/test_phase7c_e2e_integration.py` lulus 1/1 di environment contributor.
 
-1. Jalankan ulang `npm audit --json` saat `registry.npmjs.org` dapat diakses. Typecheck, lint, Vitest 14/14, dan production build sudah lulus.
-2. Lakukan Accessibility & Responsive check dan Playwright/browser E2E bila environment browser tersedia.
-3. Perbarui laporan keamanan setelah audit dependency berhasil dan buat final Git checkpoint Phase 7C / Release.
+1. Lakukan Accessibility & Responsive check dan Playwright/browser E2E bila environment browser tersedia.
+2. Setelah review tampilan, buat final Git checkpoint Phase 7C / Release.
 
-Sudah diverifikasi: backend Pytest 47/47 tanpa warning, `compileall -q app tests`, migrasi dari database SQLite kosong sampai `6b1000000001`, dan `alembic check` tanpa drift. Panduan instalasi/penggunaan ada di `docs/guides/INSTALLATION_AND_USAGE.md`; status gate rilis ada di `docs/RELEASE_REPORT.md`.
+Sudah diverifikasi: backend Pytest 47/47 tanpa warning; frontend Vitest 14/14, typecheck, lint, production build, dan npm audit 0 vulnerabilities; `compileall -q app tests`, migrasi dari database SQLite kosong sampai `6b1000000001`, dan `alembic check` tanpa drift. Panduan instalasi/penggunaan ada di `docs/guides/INSTALLATION_AND_USAGE.md`; status gate rilis ada di `docs/RELEASE_REPORT.md`.
 
 ## Final Phase 5 result
 - Bounded UTF-8 auth.log/RFC3164-style syslog and NEXUS JSONL import with preview/history/detail/export, owner isolation and SOC triage connection. Supported formats and timestamp assumption are in `docs/security/LOG_IMPORT_FORMAT_SUPPORT.md`.
