@@ -87,11 +87,12 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 ## Phase 7 — Integration, Offline, Backup & Final QA
 - [x] **Phase 7A:** Implementasikan PWA manifest, versioned Service Worker (`sw.js`), Explicit Offline Content Packs (`/api/offline/packs`), indikator online/offline, notifikasi update SW, dan pembersihan cache saat logout
 - [x] **Phase 7B:** Implementasikan Backup & Restore (`backups.py` online SQLite backup, SHA-256 manifest, ZipSlip defense, restore preview & confirmation) serta dokumentasi Local HTTPS opt-in & Windows Firewall (`docs/guides/LAN_HTTPS_AND_FIREWALL.md`, `scripts/start-lan-optin.ps1`)
+- [x] **Phase 7C:** Tambahkan uji integrasi perjalanan learner lintas learning, exam, lab, career, Skill Matrix, portfolio, backup/restore, dan offline pack.
 - [ ] Optimasi performa (code splitting, lazy routes, audit ukuran disk)
 - [ ] Lakukan Security Review Report, Accessibility & Responsive check, dan Playwright E2E (sekuensial)
-- [ ] Perbarui seluruh dokumentasi rilis & panduan akses laptop/mobile
+- [x] Siapkan panduan instalasi/penggunaan dan laporan kesiapan rilis (`docs/guides/INSTALLATION_AND_USAGE.md`, `docs/RELEASE_REPORT.md`)
 - [ ] Final Git checkpoint Phase 7
 
 - [x] Add OWASP Top 10:2025 and WSTG v4.2 source-verified lessons to searchable catalog, learning path, progress, and formative checks.
 - [x] Verify idempotent seed, lesson detail, FTS search, source/version metadata, and learner progress persistence.
-- [ ] Complete Security Lab mandatory content and integrate evidence/verified assessment with Skill Matrix.
+- [x] Complete Security Lab mandatory content and integrate evidence/verified assessment with Skill Matrix.

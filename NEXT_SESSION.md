@@ -2,14 +2,14 @@
 
 **Phase 7B checkpoint:** Selesai (2026-12-29). Backend 46/46, Frontend Vitest 14/14, typecheck/lint/build PASS.
 
-## Langkah Berikutnya — Phase 7C (Full System Integration) & Final QA Release
-1. Lakukan uji integrasi lintas modul (end-to-end journey: register/bootstrap admin → learning path → lesson progress/note/bookmark → exam snapshot → lab checklist/rubric/evidence → career simulation → skill matrix → portfolio export → backup/restore → offline pack) melalui test integrasi `tests/test_phase7c_e2e_integration.py`.
-2. Lakukan audit final:
-   - `alembic upgrade head` pada database kosong + `alembic check`
-   - `npm audit --json` (pastikan 0 vulnerabilities)
-   - `compileall -q app`, `pytest` full suite, `typecheck`, `lint`, `vitest`, `vite build`
-   - Dokumentasikan panduan instalasi & penggunaan final (`docs/guides/INSTALLATION_AND_USAGE.md`), laporan rilis (`docs/RELEASE_REPORT.md`), dan pembaruan laporan keamanan.
-3. Buat final Git checkpoint Phase 7C / Release.
+## Langkah Berikutnya — Final QA Release
+Selesai: uji integrasi lintas modul (register/bootstrap admin → learning path → lesson progress/note/bookmark → exam snapshot → lab checklist/rubric/evidence → career simulation → skill matrix → portfolio export → backup/restore → offline pack). Test `apps/backend/tests/test_phase7c_e2e_integration.py` lulus 1/1 di environment contributor.
+
+1. Jalankan ulang `npm audit --json` saat `registry.npmjs.org` dapat diakses. Typecheck, lint, Vitest 14/14, dan production build sudah lulus.
+2. Lakukan Accessibility & Responsive check dan Playwright/browser E2E bila environment browser tersedia.
+3. Perbarui laporan keamanan setelah audit dependency berhasil dan buat final Git checkpoint Phase 7C / Release.
+
+Sudah diverifikasi: backend Pytest 47/47 tanpa warning, `compileall -q app tests`, migrasi dari database SQLite kosong sampai `6b1000000001`, dan `alembic check` tanpa drift. Panduan instalasi/penggunaan ada di `docs/guides/INSTALLATION_AND_USAGE.md`; status gate rilis ada di `docs/RELEASE_REPORT.md`.
 
 ## Final Phase 5 result
 - Bounded UTF-8 auth.log/RFC3164-style syslog and NEXUS JSONL import with preview/history/detail/export, owner isolation and SOC triage connection. Supported formats and timestamp assumption are in `docs/security/LOG_IMPORT_FORMAT_SUPPORT.md`.

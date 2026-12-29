@@ -2,6 +2,21 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.7.0-alpha.3] - 2026-12-29 (Phase 7C — Integration QA)
+### Added
+- End-to-end API test for the local learner journey across learning, exam, lab evidence, career simulation, Skill Matrix, portfolio, backup/restore, and offline packs.
+- Local installation and usage guide plus a release-readiness report that records verified checks and remaining QA gates.
+
+### Verified
+- Focused Phase 7C journey test passed 1/1 in the contributor environment.
+- Full backend suite passed 47/47 with no warnings after restoring the missing synthetic SOC log fixture and parsing syslog dates with an explicit year.
+- Frontend Vitest passed 14/14; typecheck, ESLint, and production build passed after restoring ignored mock preview data.
+- Backend `compileall`, empty-database Alembic upgrade, and `alembic check` passed in the QA workspace.
+- npm audit was attempted but the runner could not resolve `registry.npmjs.org`; no current audit result is available.
+
+### Remaining
+- Complete npm dependency audit, responsive/accessibility review, browser E2E, and final release checkpoint.
+
 ## [0.7.0-alpha.2] - 2026-12-29 (Phase 7B — Backup, Restore & LAN Opt-In)
 ### Added
 - Endpoint admin-only `app/api/routes/backups.py` untuk backup `.zip` konsisten (`sqlite3.Connection.backup`), `manifest.json` SHA-256, verifikasi integritas (`PRAGMA integrity_check`), proteksi ZipSlip, preview restore, dan restore dengan `confirm_overwrite=true` + salinan pra-restore otomatis.

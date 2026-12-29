@@ -91,7 +91,9 @@ def _parse_syslog(line: str, line_number: int, year: int) -> dict | None:
     if match is None:
         return None
     groups = match.groupdict()
-    stamp = datetime.strptime(groups["stamp"], "%b %d %H:%M:%S").replace(year=year, tzinfo=timezone.utc)
+    stamp = datetime.strptime(
+        f"{groups['stamp']} {year}", "%b %d %H:%M:%S %Y"
+    ).replace(tzinfo=timezone.utc)
     message = groups["message"]
     if groups["program"].lower() == "sshd" and message.startswith("Accepted "):
         kind = "accepted_login"

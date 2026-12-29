@@ -14,7 +14,7 @@
 | Phase 4 | Virtual Lab Center | **DONE** | `7e61d53` | 10 lab; file per lab; React Flow schematic interaktif; CIDR/VLSM; checklist/rubric; evidence API. Backend 11/11, frontend Vitest 4/4, typecheck/lint/build PASS. |
 | Phase 5 | Cybersecurity Center | **DONE** | `f9b6e3c` | User-scoped SOC triage + 7-stage IR; bounded log import; OWASP Top 10:2025/WSTG v4.2 lessons; 21 authored security labs; safe fixtures; Question Bank/Exam and Skill Matrix integration. Additive migrations through `a146bf80dc3a`. Backend 37/37, frontend 11/11; quality checks and audit pass. |
 | Phase 6 | Career Simulation & Analytics | **DONE** | Commit Phase 6D | 6A (NOC/NE), 6B (SOC/SysAdmin + evidence linking), 6C (Skill Matrix history/gap/recommendations/portfolio), dan 6D (PCAP/PCAPNG & Nmap XML `defusedxml` parser, Content Admin versioning/RBAC, GNS3 evaluation) selesai. Backend 43/43, frontend 13/13 PASS. |
-| Phase 7 | Integration, Offline & Final QA | **IN PROGRESS (7B DONE)** | Commit Phase 7B | Phase 7A (PWA/SW/offline packs) dan 7B (Backup/Restore ZIP + SHA-256 + ZipSlip defense + pre-restore safety snapshot, LAN opt-in launcher & HTTPS/Firewall docs) selesai. Backend 46/46, frontend 14/14 PASS. Berikutnya: Phase 7C & Final QA. |
+| Phase 7 | Integration, Offline & Final QA | **IN PROGRESS (automated checks pass; audit/review pending)** | Phase 7C integration-test branch | Backend 47/47 tanpa warning; frontend Vitest 14/14, typecheck, lint, dan build lulus. npm audit menunggu koneksi registry; review accessibility/responsif/browser masih pending. Lihat [release readiness](docs/RELEASE_REPORT.md). |
 
 ## Environment Aktual (Terverifikasi 2026-12-22)
 

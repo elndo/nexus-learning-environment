@@ -18,7 +18,7 @@ coverage/
 .eslintcache
 
 # Runtime data, secrets, and local backups
-data/
+/data/
 backups/
 *.db
 *.db-journal
@@ -52,3 +52,5 @@ desktop.ini
 .vscode/
 .idea/
 *.log
+# Intentional synthetic fixture used by the local SOC learning workflow.
+!assets/lab-files/sample-auth.log
