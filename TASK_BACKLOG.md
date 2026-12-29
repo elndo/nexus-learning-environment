@@ -85,7 +85,7 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [x] Checkpoint Git Phase 6
 
 ## Phase 7 — Integration, Offline, Backup & Final QA
-- [ ] Implementasikan PWA manifest, versioned Service Worker, dan Explicit Offline Content Packs
+- [x] **Phase 7A:** Implementasikan PWA manifest, versioned Service Worker (`sw.js`), Explicit Offline Content Packs (`/api/offline/packs`), indikator online/offline, notifikasi update SW, dan pembersihan cache saat logout
 - [ ] Implementasikan Backup & Restore (snapshot SQLite, manifest SHA-256, aset opsional, uji restore ke DB terpisah)
 - [ ] Dokumentasikan & sediakan panduan Local HTTPS opt-in untuk akses mobile LAN (`mkcert`)
 - [ ] Optimasi performa (code splitting, lazy routes, audit ukuran disk)

@@ -2,6 +2,13 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.7.0-alpha.1] - 2026-12-29 (Phase 7A — PWA & Explicit Offline Lesson Packs)
+### Added
+- Endpoint `app/api/routes/offline.py` (`GET /api/offline/packs` dan `GET /api/offline/packs/{pack_id}`) untuk bundel materi non-PII berversi.
+- PWA `manifest.webmanifest`, `nexus-icon.svg`, dan Service Worker berversi (`public/sw.js` dengan `nexus-shell-v1` & `nexus-packs-v1`, mengecualikan endpoint auth/pribadi/admin).
+- Manager `src/lib/offlinePacks.ts`, fallback offline pada `LessonReaderPage.tsx`, UI pengelola pack di `SettingsPage.tsx`, indikator online/offline & update banner di `AppShell.tsx`, serta pembersihan cache saat logout.
+- Tests `tests/test_phase7a_offline.py` dan `src/lib/offlinePacks.test.ts`.
+
 ## [0.6.0] - 2026-12-29 (Phase 6D — Safe Artifact Importers, Content Admin & GNS3 Eval)
 ### Added
 - Parser aman `app/api/routes/imports.py` (`POST /api/imports/pcap` untuk metadata PCAP/PCAPNG dengan magic bytes & batas 5 MB / 50.000 paket; `POST /api/imports/nmap-xml` memakai `defusedxml` untuk memblokir XXE/DTD dengan batas 2 MB) dan riwayat terisolasi per pengguna.

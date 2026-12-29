@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Award,
@@ -78,9 +78,28 @@ function getBreadcrumbLabel(pathname: string): string {
 export function AppShell({ children }: { children: ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
+  const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, backendOnline, logout } = useAuth();
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    const onUpdate = (e: Event) => {
+      const custom = e as CustomEvent<ServiceWorker>;
+      if (custom.detail) setWaitingWorker(custom.detail);
+    };
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('nexus-sw-update', onUpdate);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('nexus-sw-update', onUpdate);
+    };
+  }, []);
 
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -152,13 +171,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="border-t border-nexus-border p-3 text-[11px] text-nexus-muted">
         <div className="flex items-center justify-between">
-          <span>Backend</span>
+          <span>Status</span>
           <span
             className={`rounded px-1.5 py-0.5 ${
-              backendOnline ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'
+              !isOnline
+                ? 'bg-rose-500/15 text-rose-300'
+                : backendOnline
+                  ? 'bg-emerald-500/15 text-emerald-300'
+                  : 'bg-amber-500/15 text-amber-300'
             }`}
           >
-            {backendOnline ? 'API Online' : 'Offline Preview'}
+            {!isOnline ? 'Offline' : backendOnline ? 'API Online' : 'Offline Preview'}
           </span>
         </div>
         <p className="mt-1 text-nexus-muted/80">127.0.0.1 local-first</p>
@@ -246,7 +269,24 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 sm:p-6">
+          {waitingWorker && (
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-sky-500/40 bg-sky-500/15 px-4 py-2.5 text-xs text-sky-100">
+              <span>Versi baru aplikasi NEXUS tersedia.</span>
+              <button
+                type="button"
+                onClick={() => {
+                  waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+                  window.location.reload();
+                }}
+                className="rounded bg-sky-500 px-2.5 py-1 font-semibold text-slate-950 hover:bg-sky-400"
+              >
+                Perbarui Sekarang
+              </button>
+            </div>
+          )}
+          {children}
+        </main>
       </div>
     </div>
   );

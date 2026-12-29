@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#0f172a"/>
+  <rect x="8" y="8" width="112" height="112" rx="18" fill="none" stroke="#38bdf8" stroke-width="4"/>
+  <path d="M64 24L96 38V62C96 82 82 98 64 106C46 98 32 82 32 62V38L64 24Z" fill="#0ea5e9" fill-opacity="0.2" stroke="#38bdf8" stroke-width="4"/>
+  <text x="64" y="72" text-anchor="middle" fill="#e2e8f0" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700">NX</text>
+</svg>

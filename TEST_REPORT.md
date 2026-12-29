@@ -190,3 +190,10 @@ Phase 5 remains open: security lab completeness/evidence workflow and assessment
 | --- | --- | --- | --- |
 | Backend syntax & full suite | `compileall -q app && pytest -v -p no:cacheprovider` | 43/43 passed (`52.77s`), termasuk `test_phase6d_imports_admin.py` (PCAP magic/packet count, Nmap XML `defusedxml` + XXE rejection, user isolation, Admin lifecycle/versions/media/RBAC). | PASS |
 | Frontend quality & tests | `typecheck && lint && test && build` | Zero errors, Vitest 13/13 passed (`AdminPage.test.tsx`), Vite build `index-DSD3id6L.js` (`375.64 kB`, gzip `109.02 kB`). | PASS |
+
+## Phase 7A — PWA & Explicit Offline Lesson Packs (2026-12-29)
+
+| Check | Command | Actual Result | Status |
+| --- | --- | --- | --- |
+| Backend full suite | `pytest -v -p no:cacheprovider` | 44/44 passed (`42.87s`), termasuk `test_phase7a_offline.py` (PII-free packs, 404 handling). | PASS |
+| Frontend quality & tests | `typecheck && lint && test && build` | Zero errors, Vitest 14/14 passed (`offlinePacks.test.ts`), Vite build `index-Ca_LYp8A.js` (`382.11 kB`, gzip `110.68 kB`). | PASS |

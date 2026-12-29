@@ -9,7 +9,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import admin, assessment, auth, career, catalog, health, imports, incidents, labs, learning, security
+from app.api.routes import admin, assessment, auth, career, catalog, health, imports, incidents, labs, learning, offline, security
 from app.core.config import get_settings
 from app.db.fts import ensure_fts_table
 from app.db.session import Base, get_sessionmaker, init_db_runtime
@@ -118,6 +118,7 @@ def create_app() -> FastAPI:
     app.include_router(incidents.router)
     app.include_router(career.router)
     app.include_router(imports.router)
+    app.include_router(offline.router)
     app.include_router(admin.router)
     return app
 

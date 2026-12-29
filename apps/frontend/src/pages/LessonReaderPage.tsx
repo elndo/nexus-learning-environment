@@ -14,6 +14,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { MOCK_LESSONS } from '../data/mockData';
 import { apiRequest } from '../lib/api';
+import { getOfflineLessonBySlug } from '../lib/offlinePacks';
 import type { Lesson } from '../types/nexus';
 
 interface ApiLessonResponse {
@@ -56,8 +57,18 @@ export function LessonReaderPage() {
   useEffect(() => {
     setLesson(MOCK_LESSONS.find((l) => l.slug === slug) ?? MOCK_LESSONS[0]);
     setIsLive(false);
-    if (!backendOnline || !slug) return;
+    if (!slug) return;
     let active = true;
+    if (!backendOnline) {
+      void getOfflineLessonBySlug(slug).then((offline) => {
+        if (active && offline) {
+          setLesson(offline);
+        }
+      });
+      return () => {
+        active = false;
+      };
+    }
     apiRequest<ApiLessonResponse>(`/api/lessons/${encodeURIComponent(slug)}`)
       .then((d) => {
         if (!active) return;

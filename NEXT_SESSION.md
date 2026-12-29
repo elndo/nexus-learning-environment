@@ -1,12 +1,15 @@
 # NEXUS — NEXT SESSION
 
-**Phase 6D checkpoint (Phase 6 selesai):** 2026-12-29. Backend 43/43, Frontend Vitest 13/13, typecheck/lint/build PASS.
+**Phase 7A checkpoint:** Selesai (2026-12-29). Backend 44/44, Frontend Vitest 14/14, typecheck/lint/build PASS.
 
-## Langkah Berikutnya — Phase 7A (PWA & Offline Learning Packs)
-1. Implementasikan `manifest.webmanifest`, ikon SVG lokal, dan Service Worker (`public/sw.js`) dengan cache versioning eksplisit (`nexus-shell-v1`, `nexus-packs-v1`) dan *cache invalidation* saat versi berubah.
-2. Tambahkan mekanisme *Explicit Offline Lesson Packs* pada UI (`SettingsPage` / Offline Manager) di mana learner memilih pack course untuk diunduh/dihapus, melihat ukuran & versi, indikator online/offline, notifikasi update SW, serta membersihkan cache pack saat logout agar data antar pengguna tetap terlindungi.
-3. Dokumentasikan fitur yang benar-benar tersedia offline vs yang membutuhkan backend lokal.
-4. Lanjutkan ke Phase 7B (Backup/Restore + LAN Opt-in + Local HTTPS & Windows Firewall docs), Phase 7C (Full System Integration), dan Final QA.
+## Langkah Berikutnya — Phase 7B (Backup, Restore & LAN Access)
+1. Implementasikan `app/api/routes/backups.py` (admin-only RBAC + CSRF):
+   - Buat backup `.zip` di `backups/` berisi konsisten snapshot SQLite (`sqlite3.Connection.backup`), `manifest.json` (app version, timestamp, daftar file & SHA-256 checksum), serta direktori `data/evidence/` opsional.
+   - Verifikasi integritas (`POST /api/backups/{filename}/verify`), download aman (`attachment` + `nosniff`), dan restore preview/confirmation/validation (`POST /api/backups/restore/preview` + `POST /api/backups/restore` dengan `confirm_overwrite=true`, validasi path zip anti-ZipSlip, validasi checksum manifest & SQLite integrity check sebelum menimpa DB aktif!).
+   - Uji restore ke salinan database terpisah pada test suite agar tidak pernah merusak DB dev.
+2. Tambahkan UI Backup & Restore di `SettingsPage.tsx` (hanya untuk Administrator).
+3. Dokumentasikan LAN opt-in, Local HTTPS (`mkcert`), dan Windows Firewall guidance di `docs/guides/LAN_HTTPS_AND_FIREWALL.md` + skrip opt-in `scripts/start-lan-optin.ps1`.
+4. Lanjutkan ke Phase 7C (Full System Integration) dan Final QA.
 
 ## Final Phase 5 result
 - Bounded UTF-8 auth.log/RFC3164-style syslog and NEXUS JSONL import with preview/history/detail/export, owner isolation and SOC triage connection. Supported formats and timestamp assumption are in `docs/security/LOG_IMPORT_FORMAT_SUPPORT.md`.

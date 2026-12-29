@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { ApiError, apiRequest } from '../lib/api';
+import { clearAllOfflineCaches } from '../lib/offlinePacks';
 import type { RoleName } from '../types/nexus';
 
 export interface AuthUser {
@@ -87,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await apiRequest('/api/auth/logout', { method: 'POST' });
     } finally {
+      await clearAllOfflineCaches().catch(() => {});
       setUser(null);
       window.location.href = '/login';
     }

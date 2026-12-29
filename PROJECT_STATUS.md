@@ -1,7 +1,7 @@
 # PROJECT STATUS — NEXUS
 
 **Terakhir diperbarui:** 2026-12-29
-**Fase Aktif:** Phase 6 — Career Simulation & Analytics (Selesai penuh 6A–6D, menuju Phase 7A)
+**Fase Aktif:** Phase 7 — Integration, Offline & Final QA (Phase 7A selesai, menuju Phase 7B)
 
 ## Ringkasan Progres Fase
 
@@ -14,7 +14,7 @@
 | Phase 4 | Virtual Lab Center | **DONE** | `7e61d53` | 10 lab; file per lab; React Flow schematic interaktif; CIDR/VLSM; checklist/rubric; evidence API. Backend 11/11, frontend Vitest 4/4, typecheck/lint/build PASS. |
 | Phase 5 | Cybersecurity Center | **DONE** | `f9b6e3c` | User-scoped SOC triage + 7-stage IR; bounded log import; OWASP Top 10:2025/WSTG v4.2 lessons; 21 authored security labs; safe fixtures; Question Bank/Exam and Skill Matrix integration. Additive migrations through `a146bf80dc3a`. Backend 37/37, frontend 11/11; quality checks and audit pass. |
 | Phase 6 | Career Simulation & Analytics | **DONE** | Commit Phase 6D | 6A (NOC/NE), 6B (SOC/SysAdmin + evidence linking), 6C (Skill Matrix history/gap/recommendations/portfolio), dan 6D (PCAP/PCAPNG & Nmap XML `defusedxml` parser, Content Admin versioning/RBAC, GNS3 evaluation) selesai. Backend 43/43, frontend 13/13 PASS. |
-| Phase 7 | Integration, Offline & Final QA | PENDING | — | Berikutnya: Phase 7A (PWA & explicit offline lesson packs). |
+| Phase 7 | Integration, Offline & Final QA | **IN PROGRESS (7A DONE)** | Commit Phase 7A | Phase 7A (PWA manifest, versioned SW `nexus-shell-v1`/`nexus-packs-v1`, PII-free offline packs, offline LessonReader fallback, online/offline/SW update UI, logout cache clear) selesai. Backend 44/44, frontend 14/14 PASS. Berikutnya: Phase 7B (Backup/Restore & LAN HTTPS). |
 
 ## Environment Aktual (Terverifikasi 2026-12-22)
 
