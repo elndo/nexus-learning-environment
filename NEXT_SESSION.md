@@ -1,14 +1,12 @@
 # NEXUS — NEXT SESSION
 
-**Phase 6B checkpoint:** Selesai (2026-12-25). Backend 40/40, Frontend Vitest 12/12, Alembic `6b1000000001` clean.
+**Phase 6C checkpoint:** Selesai (2026-12-29). Backend 41/41, Frontend Vitest 12/12, typecheck/lint/build PASS.
 
-## Langkah Berikutnya — Phase 6C (Skill Matrix, Histori Skor, Gap & Rekomendasi)
-1. Audit `GET /api/skills` dan `SkillsPage.tsx` saat ini; perluas agar menampilkan:
-   - Skor terhitung hanya dari assessment & evidence valid (exam objective, lab rubric, career ticket — tidak pernah dari membuka lesson saja).
-   - Histori skor per skill (`assessments` timeline), detail evidence, gap kompetensi, serta rekomendasi lesson/lab/tiket spesifik dari DB.
-   - Ekspor portofolio evidence JSON milik pengguna (terisolasi per user).
-2. Tambahkan test backend & frontend Vitest untuk Skill Matrix, gap & rekomendasi, dan ekspor portofolio.
-3. Lanjutkan ke Phase 6D, 7A, 7B, 7C, dan Final QA.
+## Langkah Berikutnya — Phase 6D (PCAP/Nmap XML Import, Resource Library, & Content Admin)
+1. Implementasikan parser aman PCAP/PCAPNG metadata (magic bytes, bounded size, packet summary) & Nmap XML (`defusedxml` tanpa DTD/XXE/network) yang user-scoped pada `app/api/routes/imports.py` (simpan di `ImportedArtifact`), beserta UI pada `LabsPage` / `CybersecurityPage`.
+2. Hubungkan `AdminPage.tsx` ke endpoint `/api/admin/content-summary`, `/api/admin/content/{type}/{id}/transition`, `/api/admin/media`, `/api/admin/reviews`, `/api/admin/audit-logs`, serta tampilkan version history & source/license metadata dengan RBAC backend (`editor` vs `admin`).
+3. Evaluasi dan dokumentasikan status integrasi GNS3 API secara jujur (tidak terpasang di host audit ini).
+4. Jalankan tests, perbarui checkpoint, commit Phase 6D, lalu lanjutkan ke Phase 7A, 7B, 7C, dan Final QA.
 
 ## Final Phase 5 result
 - Bounded UTF-8 auth.log/RFC3164-style syslog and NEXUS JSONL import with preview/history/detail/export, owner isolation and SOC triage connection. Supported formats and timestamp assumption are in `docs/security/LOG_IMPORT_FORMAT_SUPPORT.md`.

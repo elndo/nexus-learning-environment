@@ -2,6 +2,12 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.6.0-alpha.3] - 2026-12-29 (Phase 6C — Skill Matrix, Recommendations & Portfolio)
+### Added
+- Memperluas `GET /api/learning/skills/matrix` untuk menyertakan `career_ticket` bersama `exam_objective` dan `lab_rubric` (tanpa skor sintetis dari pembukaan/penyelesaian lesson), histori skor per skill, serta rekomendasi `lessons`, `labs`, dan `tickets` penutup gap dari database.
+- Menambahkan `GET /api/learning/skills/portfolio` untuk ekspor portofolio JSON per pengguna dengan `Content-Disposition: attachment` dan `X-Content-Type-Options: nosniff`.
+- Memperbarui `SkillsPage.tsx` dengan ringkasan domain, histori evidence, tautan rekomendasi penutup gap, dan tombol ekspor portofolio; menambahkan `tests/test_phase6c_skills.py` dan memperbarui `SkillsPage.test.tsx`.
+
 ## [0.6.0-alpha.2] - 2026-12-25 (Phase 6B — SOC Analyst & System Administrator Simulation)
 ### Added
 - Skenario tiket `SOC-2110` (`SOC Analyst`) dan `SYS-3042` (`System Administrator`) di `seed.py`.

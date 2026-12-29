@@ -176,3 +176,10 @@ Phase 5 remains open: security lab completeness/evidence workflow and assessment
 | Empty DB migration | `alembic upgrade head && alembic check` | Upgrade sampai `6b1000000001` (`add career_attempt_evidence`) sukses pada DB kosong, tanpa drift. | PASS |
 | Backend full suite | `pytest -v -p no:cacheprovider` | 40/40 passed (`72.51s`), termasuk `test_phase6b_soc_sysadmin.py` (SOC Analyst, SysAdmin, evidence linking, cross-user rejection). | PASS |
 | Frontend quality & tests | `typecheck && lint && test && build` | Zero errors, Vitest 12/12 passed, Vite build `index-BudJM-23.js` (`364.33 kB`, gzip `106.77 kB`). | PASS |
+
+## Phase 6C — Skill Matrix, Gap Recommendations & Portfolio (2026-12-29)
+
+| Check | Command | Actual Result | Status |
+| --- | --- | --- | --- |
+| Backend full suite | `pytest -v -p no:cacheprovider` | 41/41 passed (`37.72s`), termasuk `test_phase6c_skills.py` (no lesson-only score, recommendations, user isolation, JSON portfolio headers). | PASS |
+| Frontend quality & tests | `typecheck && lint && test && build` | Zero errors, Vitest 12/12 passed (`SkillsPage.test.tsx`), Vite build `index-NPOtbuJ9.js` (`366.79 kB`, gzip `107.32 kB`). | PASS |
