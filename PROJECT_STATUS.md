@@ -30,11 +30,11 @@
 
 ## Keputusan Arsitektur Aktif
 
-- [ADR-001](file:///c:/Users/nando/NEXUS/docs/ADR/ADR-001-workspace-layout.md) — Workspace root `c:\Users\nando\NEXUS` & `.docx` dipertahankan utuh.
-- [ADR-002](file:///c:/Users/nando/NEXUS/docs/ADR/ADR-002-node-npm-openssl-mitigation.md) — Mitigasi `npm.cmd` & `OPENSSL_CONF` per-proses.
-- [ADR-003](file:///c:/Users/nando/NEXUS/docs/ADR/ADR-003-local-first-sqlite-fts5.md) — Local-first SQLite + FTS5 + Repository/Service layer.
-- [ADR-004](file:///c:/Users/nando/NEXUS/docs/ADR/ADR-004-authentication-rbac-security.md) — Cookie session `HttpOnly` + CSRF + Argon2 + Backend RBAC.
-- [ADR-005](file:///c:/Users/nando/NEXUS/docs/ADR/ADR-005-lan-access-https-pwa.md) — Default `localhost`, LAN & Local HTTPS opt-in di Phase 7.
+- [ADR-001](docs/ADR/ADR-001-workspace-layout.md) — Workspace root `c:\Users\nando\NEXUS` & `.docx` dipertahankan utuh.
+- [ADR-002](docs/ADR/ADR-002-node-npm-openssl-mitigation.md) — Mitigasi `npm.cmd` & `OPENSSL_CONF` per-proses.
+- [ADR-003](docs/ADR/ADR-003-local-first-sqlite-fts5.md) — Local-first SQLite + FTS5 + Repository/Service layer.
+- [ADR-004](docs/ADR/ADR-004-authentication-rbac-security.md) — Cookie session `HttpOnly` + CSRF + Argon2 + Backend RBAC.
+- [ADR-005](docs/ADR/ADR-005-lan-access-https-pwa.md) — Default `localhost`, LAN & Local HTTPS opt-in di Phase 7.
 
 ## Risiko & Issue Terbuka
 

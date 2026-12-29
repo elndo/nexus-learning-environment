@@ -1,6 +1,6 @@
 # NEXUS — Master Project Specification (Markdown Baseline)
 
-> Salinan terstruktur dari [NEXUS_Master_Project_Specification_for_Antigravity.docx](file:///c:/Users/nando/NEXUS/NEXUS_Master_Project_Specification_for_Antigravity.docx) (Version 1.0 • 22 Desember 2026). File `.docx` asli tetap menjadi rujukan induk utama (*source of truth*).
+> Salinan terstruktur dari [NEXUS_Master_Project_Specification_for_Antigravity.docx](../NEXUS_Master_Project_Specification_for_Antigravity.docx) (Version 1.0 • 22 Desember 2026). File `.docx` asli tetap menjadi rujukan induk utama (*source of truth*).
 
 ## 1. Ringkasan Produk
 - **Nama produk:** NEXUS — Network Engineering & Cybersecurity Learning Environment

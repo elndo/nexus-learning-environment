@@ -2,12 +2,13 @@
 
 Aplikasi pembelajaran lokal (*local-first*) untuk **Network Engineering**, **Linux & IT Infrastructure**, dan **Cybersecurity** yang menggabungkan materi terstruktur, blueprint sertifikasi, question bank & exam engine, virtual lab center, cybersecurity center, simulasi karier (NOC, Network Engineer, IT Infrastructure, SOC), serta skill matrix berbasis evidence.
 
-> **Source of Truth:** [NEXUS_Master_Project_Specification_for_Antigravity.docx](file:///c:/Users/nando/NEXUS/NEXUS_Master_Project_Specification_for_Antigravity.docx) (v1.0, 22 Desember 2026)  
-> **Salinan Markdown terstruktur:** [docs/MASTER_PROJECT_SPECIFICATION.md](file:///c:/Users/nando/NEXUS/docs/MASTER_PROJECT_SPECIFICATION.md)
+> **Source of Truth:** [NEXUS_Master_Project_Specification_for_Antigravity.docx](NEXUS_Master_Project_Specification_for_Antigravity.docx) (v1.0, 22 Desember 2026)
+>
+> **Salinan Markdown terstruktur:** [docs/MASTER_PROJECT_SPECIFICATION.md](docs/MASTER_PROJECT_SPECIFICATION.md)
 
 ## Status Proyek
 
-Lihat [PROJECT_STATUS.md](file:///c:/Users/nando/NEXUS/PROJECT_STATUS.md) dan [NEXT_SESSION.md](file:///c:/Users/nando/NEXUS/NEXT_SESSION.md) untuk status fase terbaru, hasil uji, dan langkah selanjutnya.
+Lihat [PROJECT_STATUS.md](PROJECT_STATUS.md) dan [NEXT_SESSION.md](NEXT_SESSION.md) untuk status fase terbaru, hasil uji, dan langkah selanjutnya.
 
 ## Arsitektur Singkat
 
@@ -59,7 +60,7 @@ Jalankan skrip berikut untuk memverifikasi toolchain tanpa mengubah konfigurasi 
 powershell -ExecutionPolicy Bypass -File .\scripts\check-env.ps1
 ```
 
-> **Catatan Windows lokal:** Pada mesin ini, `npm.ps1` diblokir oleh PowerShell ExecutionPolicy (`Undefined`) dan environment variable `OPENSSL_CONF=C:\xampp\apache\conf\openssl.cnf` memicu error pada `node.exe`. Skrip NEXUS selalu menggunakan `npm.cmd` dengan `OPENSSL_CONF` dikosongkan hanya pada scope proses. Lihat [ADR-002](file:///c:/Users/nando/NEXUS/docs/ADR/ADR-002-node-npm-openssl-mitigation.md).
+> **Catatan Windows lokal:** Pada mesin ini, `npm.ps1` diblokir oleh PowerShell ExecutionPolicy (`Undefined`) dan environment variable `OPENSSL_CONF=C:\xampp\apache\conf\openssl.cnf` memicu error pada `node.exe`. Skrip NEXUS selalu menggunakan `npm.cmd` dengan `OPENSSL_CONF` dikosongkan hanya pada scope proses. Lihat [ADR-002](docs/ADR/ADR-002-node-npm-openssl-mitigation.md).
 
 ## Keamanan & Batasan Etis
 
