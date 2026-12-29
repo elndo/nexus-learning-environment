@@ -80,9 +80,9 @@ Legenda: `[x]` Selesai • `[~]` Berjalan • `[ ]` Belum mulai • `[!]` Butuh 
 - [x] **Phase 6A:** Career Simulation NOC & Network Engineer (`career.py` API, draft/submit/history, CSRF, audit log, SkillAssessment mapping, batasan evaluasi heuristik, `CareerPage.tsx` terhubung API)
 - [x] **Phase 6B:** Career Simulation untuk SOC Analyst dan System Administrator (integrasi workflow tiket, evidence, dan assessment)
 - [x] **Phase 6C:** Skill Matrix berbasis assessment dan evidence, histori skor, gap kompetensi, serta rekomendasi lesson/lab/skenario
-- [ ] **Phase 6D:** Parser aman PCAP/PCAPNG metadata & Nmap XML (`defusedxml`), Resource Library, dan Content Administration (`Draft → In Review → Verified → Published → Deprecated`, versioning, review, RBAC)
-- [ ] Evaluasi & dokumentasikan status integrasi GNS3 API
-- [ ] Checkpoint Git Phase 6
+- [x] **Phase 6D:** Parser aman PCAP/PCAPNG metadata & Nmap XML (`defusedxml`), Resource Library, dan Content Administration (`Draft → In Review → Verified → Published → Deprecated`, versioning, review, RBAC)
+- [x] Evaluasi & dokumentasikan status integrasi GNS3 API (`docs/architecture/gns3-evaluation.md`)
+- [x] Checkpoint Git Phase 6
 
 ## Phase 7 — Integration, Offline, Backup & Final QA
 - [ ] Implementasikan PWA manifest, versioned Service Worker, dan Explicit Offline Content Packs

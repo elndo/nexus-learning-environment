@@ -1,12 +1,12 @@
 # NEXUS — NEXT SESSION
 
-**Phase 6C checkpoint:** Selesai (2026-12-29). Backend 41/41, Frontend Vitest 12/12, typecheck/lint/build PASS.
+**Phase 6D checkpoint (Phase 6 selesai):** 2026-12-29. Backend 43/43, Frontend Vitest 13/13, typecheck/lint/build PASS.
 
-## Langkah Berikutnya — Phase 6D (PCAP/Nmap XML Import, Resource Library, & Content Admin)
-1. Implementasikan parser aman PCAP/PCAPNG metadata (magic bytes, bounded size, packet summary) & Nmap XML (`defusedxml` tanpa DTD/XXE/network) yang user-scoped pada `app/api/routes/imports.py` (simpan di `ImportedArtifact`), beserta UI pada `LabsPage` / `CybersecurityPage`.
-2. Hubungkan `AdminPage.tsx` ke endpoint `/api/admin/content-summary`, `/api/admin/content/{type}/{id}/transition`, `/api/admin/media`, `/api/admin/reviews`, `/api/admin/audit-logs`, serta tampilkan version history & source/license metadata dengan RBAC backend (`editor` vs `admin`).
-3. Evaluasi dan dokumentasikan status integrasi GNS3 API secara jujur (tidak terpasang di host audit ini).
-4. Jalankan tests, perbarui checkpoint, commit Phase 6D, lalu lanjutkan ke Phase 7A, 7B, 7C, dan Final QA.
+## Langkah Berikutnya — Phase 7A (PWA & Offline Learning Packs)
+1. Implementasikan `manifest.webmanifest`, ikon SVG lokal, dan Service Worker (`public/sw.js`) dengan cache versioning eksplisit (`nexus-shell-v1`, `nexus-packs-v1`) dan *cache invalidation* saat versi berubah.
+2. Tambahkan mekanisme *Explicit Offline Lesson Packs* pada UI (`SettingsPage` / Offline Manager) di mana learner memilih pack course untuk diunduh/dihapus, melihat ukuran & versi, indikator online/offline, notifikasi update SW, serta membersihkan cache pack saat logout agar data antar pengguna tetap terlindungi.
+3. Dokumentasikan fitur yang benar-benar tersedia offline vs yang membutuhkan backend lokal.
+4. Lanjutkan ke Phase 7B (Backup/Restore + LAN Opt-in + Local HTTPS & Windows Firewall docs), Phase 7C (Full System Integration), dan Final QA.
 
 ## Final Phase 5 result
 - Bounded UTF-8 auth.log/RFC3164-style syslog and NEXUS JSONL import with preview/history/detail/export, owner isolation and SOC triage connection. Supported formats and timestamp assumption are in `docs/security/LOG_IMPORT_FORMAT_SUPPORT.md`.

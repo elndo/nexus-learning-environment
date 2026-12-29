@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Calculator, Download, ImageOff, Save, ShieldAlert, Upload } from 'lucide-react';
 import { ConceptualDiagram } from '../components/diagrams/TopologySvg';
+import { ArtifactImporterCard } from '../components/labs/ArtifactImporterCard';
 import {
   Badge,
   Button,
@@ -617,6 +618,8 @@ export function LabsPage() {
           </div>
         )}
       </Card>
+
+      <ArtifactImporterCard />
 
       <div className="grid gap-5 md:grid-cols-2">
         {list.map((lab) => (

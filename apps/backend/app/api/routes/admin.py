@@ -171,6 +171,34 @@ def transition_content_status(
     return {"entity_type": entity_type, "entity_id": entity_id, "from_status": old_status, "to_status": payload.to_status}
 
 
+@router.get("/content/{entity_type}/{entity_id}/versions")
+def list_content_versions(
+    entity_type: str,
+    entity_id: str,
+    db: Session = Depends(get_db),
+    _actor: User = Depends(require_roles("admin", "editor")),
+) -> list[dict]:
+    recs = (
+        db.query(ContentVersion)
+        .filter(ContentVersion.entity_type == entity_type, ContentVersion.entity_id == entity_id)
+        .order_by(ContentVersion.id.desc())
+        .limit(50)
+        .all()
+    )
+    return [
+        {
+            "id": v.id,
+            "entity_type": v.entity_type,
+            "entity_id": v.entity_id,
+            "version": v.version,
+            "change_summary": v.change_summary,
+            "author_id": v.author_id,
+            "created_at": v.created_at.isoformat() if v.created_at else "",
+        }
+        for v in recs
+    ]
+
+
 @router.get("/media")
 def list_media_assets(
     db: Session = Depends(get_db),

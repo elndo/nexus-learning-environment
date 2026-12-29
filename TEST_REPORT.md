@@ -183,3 +183,10 @@ Phase 5 remains open: security lab completeness/evidence workflow and assessment
 | --- | --- | --- | --- |
 | Backend full suite | `pytest -v -p no:cacheprovider` | 41/41 passed (`37.72s`), termasuk `test_phase6c_skills.py` (no lesson-only score, recommendations, user isolation, JSON portfolio headers). | PASS |
 | Frontend quality & tests | `typecheck && lint && test && build` | Zero errors, Vitest 12/12 passed (`SkillsPage.test.tsx`), Vite build `index-NPOtbuJ9.js` (`366.79 kB`, gzip `107.32 kB`). | PASS |
+
+## Phase 6D — Safe Importers, Content Admin & GNS3 Eval (2026-12-29)
+
+| Check | Command | Actual Result | Status |
+| --- | --- | --- | --- |
+| Backend syntax & full suite | `compileall -q app && pytest -v -p no:cacheprovider` | 43/43 passed (`52.77s`), termasuk `test_phase6d_imports_admin.py` (PCAP magic/packet count, Nmap XML `defusedxml` + XXE rejection, user isolation, Admin lifecycle/versions/media/RBAC). | PASS |
+| Frontend quality & tests | `typecheck && lint && test && build` | Zero errors, Vitest 13/13 passed (`AdminPage.test.tsx`), Vite build `index-DSD3id6L.js` (`375.64 kB`, gzip `109.02 kB`). | PASS |

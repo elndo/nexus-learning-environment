@@ -2,6 +2,14 @@
 
 Semua perubahan signifikan per fase dicatat di file ini.
 
+## [0.6.0] - 2026-12-29 (Phase 6D — Safe Artifact Importers, Content Admin & GNS3 Eval)
+### Added
+- Parser aman `app/api/routes/imports.py` (`POST /api/imports/pcap` untuk metadata PCAP/PCAPNG dengan magic bytes & batas 5 MB / 50.000 paket; `POST /api/imports/nmap-xml` memakai `defusedxml` untuk memblokir XXE/DTD dengan batas 2 MB) dan riwayat terisolasi per pengguna.
+- Komponen `ArtifactImporterCard.tsx` pada Lab Center.
+- Endpoint `GET /api/admin/content/{entity_type}/{entity_id}/versions` serta integrasi penuh `AdminPage.tsx` (transisi lifecycle, riwayat versi, metadata media/lisensi, dan audit log dengan RBAC backend) + `AdminPage.test.tsx`.
+- Evaluasi jujur GNS3 API di `docs/architecture/gns3-evaluation.md` (tidak aktif karena server GNS3 tidak terpasang di host).
+- Integration & security tests `tests/test_phase6d_imports_admin.py`.
+
 ## [0.6.0-alpha.3] - 2026-12-29 (Phase 6C — Skill Matrix, Recommendations & Portfolio)
 ### Added
 - Memperluas `GET /api/learning/skills/matrix` untuk menyertakan `career_ticket` bersama `exam_objective` dan `lab_rubric` (tanpa skor sintetis dari pembukaan/penyelesaian lesson), histori skor per skill, serta rekomendasi `lessons`, `labs`, dan `tickets` penutup gap dari database.
